@@ -37,8 +37,8 @@ for _ in range(210):
             d.line([(px + ox, py + oy) for px, py in points], fill=tone)
 fibres = (np.asarray(fibres.filter(ImageFilter.GaussianBlur(.6)), float) - 128) / 16
 
-tooth = cloud(.75) * 2.3 + cloud(1.6) * 1.3 + fibres * 1.5
-rgb = np.array([250.5, 248.6, 245]) + tooth[..., None] * np.array([1, 1.02, 1.08])
+tooth = cloud(.1) * 1.5 + cloud(.5) * 1.1 + fibres * .9
+rgb = np.array([251.5, 250, 247]) + tooth[..., None] * np.array([1, 1.02, 1.08])
 out = Path(__file__).resolve().parent.parent / 'public/img/paper.webp'
 Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(out, quality=88, method=6)
 print(out.name, out.stat().st_size // 1024, 'KB')

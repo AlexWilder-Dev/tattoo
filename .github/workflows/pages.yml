@@ -26,8 +26,6 @@ jobs:
         with:
           node-version: 22
       - run: node build.mjs
-        env:
-          NTFY_TOPIC: ${{ vars.NTFY_TOPIC }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

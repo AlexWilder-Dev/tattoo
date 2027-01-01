@@ -26,6 +26,13 @@ const visit = async (name, { size = [1280, 800], query = '', seen = true, ...opt
   const p = await c.newPage()
   p.on('pageerror', (e) => bad.push(`${name}: ${e.message}`))
   p.on('response', (r) => r.status() >= 400 && bad.push(`${name}: ${r.status()} ${r.url()}`))
+  // where the written line comes to rest on the first screen, and where the real tattoo is under it
+  if (!seen) await p.addInitScript(() => addEventListener('transitionend', (e) => {
+    if (e.propertyName !== 'transform' || e.target.tagName !== 'CANVAS') return
+    const a = e.target.getBoundingClientRect(), f = document.querySelector('.hero img').getBoundingClientRect()
+    const [h, , , , [x, y, w]] = window.LINE, side = Math.max(f.width, f.height / h * 1000), k = side / 1000
+    window.off = [a.left - (f.left + (f.width - side) * .5 + x * k), a.top - (f.top + (f.height - h * k) * .3 + y * k), a.width - w * k].map(Math.abs)
+  }, true))
   if (seen && opts.javaScriptEnabled !== false) await p.addInitScript(() => sessionStorage.setItem('seen', '1'))
   try { await p.goto(home + query); await test(p, (ok, what, got) => is(ok, `${name}: ${what}`, got)) } catch (e) { bad.push(`${name}: ${e.message.split('\n')[0]}`) }
   await c.close()
@@ -48,14 +55,18 @@ for (const w of [320, 360, 390, 768, 1024, 1440, 1920]) jobs.push(visit(`${w}px`
 
 jobs.push(visit('opening', { seen: false }, async (p, is) => {
   is(await p.evaluate(() => document.documentElement.classList.contains('intro')), 'starts on blank paper')
-  await p.waitForTimeout(6200)
+  await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 15000 })
   is(await p.evaluate(() => !document.documentElement.classList.contains('intro') && getComputedStyle(document.querySelector('.say')).opacity === '1' && getComputedStyle(document.querySelector('.hero img')).opacity === '1'), 'ends on the photograph and words')
-  is(await p.evaluate(() => { const a = document.querySelector('.hero .ink').getBoundingClientRect(), b = document.querySelector('.hero img').getBoundingClientRect(); return Math.abs(a.left - b.left) + Math.abs(a.top - b.top) < 1 }), 'the line sits exactly on the photograph')
+  const off = await p.evaluate(() => window.off)
+  is(off?.every((n) => n < 1.5), 'the line lands exactly on the tattoo', off)
+  is(await p.evaluate(() => !document.querySelector('.hero canvas')), 'and leaves the real one showing')
 }))
 jobs.push(visit('opening, interrupted', { seen: false }, async (p, is) => {
   await p.waitForTimeout(700)
   await p.mouse.wheel(0, 200)
-  await p.waitForTimeout(2000)
+  const from = Date.now()
+  await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 15000 })
+  is(Date.now() - from < 4000, 'without a wait', Date.now() - from)
   is(await p.evaluate(() => getComputedStyle(document.querySelector('.say')).opacity === '1'), 'scrolling skips to the end')
 }))
 
@@ -64,8 +75,12 @@ for (const size of [[1280, 800], [390, 844], [768, 1024]]) for (const half of [0
   await p.waitForSelector('.stage .ink')
   const look = (id) => p.evaluate((id) => {
     const f = document.querySelector(id === 'hug' ? '.stage .frame' : `.plate[data-ink=${id}] .frame`)
-    const all = [...f.querySelectorAll('.ink path')], r = f.getBoundingClientRect()
-    return { done: all.filter((e) => +e.style.strokeDashoffset === 0).length / all.length, photo: +f.querySelector('img').style.opacity, top: Math.round(r.top), seen: r.top >= 0 && r.bottom <= innerHeight + 2 }
+    const r = f.getBoundingClientRect()
+    // how much of the real ink is on the sheet, counted from the picture itself
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    const count = (what) => { c.canvas.width = c.canvas.height = 160; c.drawImage(what, 0, 0, 160, 160); return c.getImageData(0, 0, 160, 160).data.reduce((n, v, i) => i % 4 === 3 ? n + v : n, 0) }
+    const real = (window.real ??= {})[id] ??= Object.assign(new Image(), { src: `img/ink-${id}.webp` })
+    return { done: real.complete && real.naturalWidth ? +(count(f.querySelector('.ink canvas')) / count(real)).toFixed(3) : -1, photo: +f.querySelector('img').style.opacity, top: Math.round(r.top), seen: r.top >= 0 && r.bottom <= innerHeight + 2 }
   }, id)
   // goes to a point in the scroll, waits for the page to get there, and makes sure it stays
   const go = async (id, at, right) => {
@@ -81,9 +96,10 @@ for (const size of [[1280, 800], [390, 844], [768, 1024]]) for (const half of [0
     await p.waitForTimeout(150)
     return look(id)
   }
-  const blank = (v) => v.done < .15 && v.photo === 0 && v.seen
-  const photo = (v) => v.done === 1 && v.photo === 1 && v.seen
-  const drawn = (v) => v.done === 1 && v.photo === 0
+  const blank = (v) => v.done >= 0 && v.done < .15 && v.photo === 0 && v.seen
+  const whole = (v) => v.done > .97 && v.done < 1.03
+  const photo = (v) => whole(v) && v.photo === 1 && v.seen
+  const drawn = (v) => whole(v) && v.photo === 0
   for (const id of ['hug', ...await p.$$eval('.plate[data-ink]', (a) => a.map((e) => e.dataset.ink))].filter((_, i) => i % 2 === half)) {
     const start = await go(id, 0, blank), end = await go(id, .99, photo)
     is(blank(start), `${id} starts as blank paper, all in view`, start)

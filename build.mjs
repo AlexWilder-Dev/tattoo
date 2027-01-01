@@ -1,7 +1,6 @@
 // Builds dist/ from content/ and src/. No dependencies: node build.mjs
 //
 // SITE_URL    where the site will live, with a trailing slash
-// NTFY_TOPIC  ntfy.sh topic for the demo's "someone opened it" ping; left out if unset
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -9,7 +8,6 @@ import { page } from './src/page.mjs'
 import { hand } from './src/hand.mjs'
 
 const url = process.env.SITE_URL || 'https://alexwilder-dev.github.io/tattoo/'
-const topic = process.env.NTFY_TOPIC || ''
 const at = (f) => new URL(f, import.meta.url)
 const read = (f) => readFileSync(at(f), 'utf8')
 const json = (f) => JSON.parse(read(f))
@@ -40,8 +38,12 @@ for (const p of drawn) if (!traces[p.id]) throw new Error(`${p.id}: not traced y
 const css = hand() + read('src/site.css')
 const js = read('src/site.js')
 const { champagne, ...rest } = traces
-const ink = JSON.stringify(Object.fromEntries(Object.entries(rest).map(([k, t]) => [k, [t.h, t.line, t.strokes]])))
-const ping = topic ? read('src/ping.html').replace('YOUR-NTFY-TOPIC', topic) : ''
+const lifted = json('content/ink.json')
+const line = (id, t) => {
+  if (lifted[id]?.long.length !== t.strokes.length) throw new Error(`${id}: run python3 tools/ink.py ${id}`)
+  return [t.h, t.line, t.strokes, lifted[id].long, lifted[id].box]
+}
+const ink = JSON.stringify(Object.fromEntries(Object.entries(rest).map(([k, t]) => [k, line(k, t)])))
 const demo = new URL(url).hostname.endsWith('github.io')
 
 rmSync(at('dist'), { recursive: true, force: true })
@@ -50,6 +52,6 @@ cpSync(at('public'), at('dist'), { recursive: true })
 writeFileSync(at('dist/site.css'), css)
 writeFileSync(at('dist/site.js'), js)
 writeFileSync(at('dist/ink.json'), ink)
-writeFileSync(at('dist/index.html'), page({ site, dates, work, images, champagne, lips, url, demo, ping, v: { css: stamp(css), js: stamp(js), ink: stamp(ink) } }))
+writeFileSync(at('dist/index.html'), page({ site, dates, work, images, champagne: line('champagne', champagne), lips, url, demo, v: { css: stamp(css), js: stamp(js), ink: stamp(ink) } }))
 writeFileSync(at('dist/robots.txt'), 'User-agent: *\nAllow: /\n')
-console.log(`Built dist/ for ${url}${topic ? '' : ' (no NTFY_TOPIC, so no visit ping)'}`)
+console.log(`Built dist/ for ${url}`)

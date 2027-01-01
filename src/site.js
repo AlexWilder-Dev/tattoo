@@ -4,84 +4,121 @@
   const root = document.documentElement
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-  const SVG = 'http://www.w3.org/2000/svg'
-  const svg = (tag, attrs = {}) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e }
+  const ease = (t) => t * t * (3 - 2 * t)
+
+  /* ---------- The pen. It uncovers the ink lifted from the real tattoo, stroke by stroke, in the order it was written ---------- */
+
+  const pen = (id, [h, line, paths, long, [x, y, w, tall]], sharp) => {
+    const sheet = document.createElement('div'), cv = document.createElement('canvas'), cx = cv.getContext('2d')
+    sheet.className = 'ink'
+    sheet.setAttribute('aria-hidden', 'true')
+    cv.style.cssText = `left:${x / 10}%;top:${y / h * 100}%;width:${w / 10}%;height:${tall / h * 100}%`
+    sheet.append(cv)
+    const marks = paths.map((d) => new Path2D(d))
+    const len = long.map((l) => Math.max(12, l)), sum = len.reduce((a, b) => a + b, 0)
+    let run = 0
+    const spans = len.map((l) => [run / sum, (run += l) / sum])
+    const img = new Image()
+    let ready = false, asked, at = -1
+    const draw = (v, again) => {
+      if (v === at && !again) return
+      at = v
+      if (!cv.clientWidth) return
+      const W = sharp && ready ? img.naturalWidth : Math.round(Math.min(cv.clientWidth * devicePixelRatio, ready ? img.naturalWidth : 1800))
+      const H = Math.round(W * tall / w)
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H }
+      cx.setTransform(1, 0, 0, 1, 0, 0)
+      cx.globalCompositeOperation = 'source-over'
+      cx.clearRect(0, 0, W, H)
+      if (v <= 0) return
+      if (v < 1 || !ready) {
+        const k = W / w
+        cx.setTransform(k, 0, 0, k, -x * k, -y * k)
+        cx.lineCap = cx.lineJoin = 'round'
+        cx.strokeStyle = '#15110f'
+        cx.lineWidth = ready ? line * 3.2 : line * .8          // without the lifted ink, the traced line does the job
+        for (let i = 0; i < marks.length; i++) {
+          const part = clamp((v - spans[i][0]) / (spans[i][1] - spans[i][0]))
+          if (!part) break
+          cx.setLineDash(part < 1 ? [long[i] * part, 1e5] : [])
+          cx.stroke(marks[i])
+        }
+        if (!ready) return
+        cx.setTransform(1, 0, 0, 1, 0, 0)
+        cx.globalCompositeOperation = 'source-in'
+      }
+      cx.imageSmoothingQuality = 'high'
+      cx.drawImage(img, 0, 0, W, H)
+    }
+    const load = () => asked ??= (img.src = `img/ink-${id}.webp`, img.decode().then(() => { ready = true; draw(at, true) }, () => {}))
+    return { sheet, cv, draw, load, again: () => draw(at, true), middle: [(x + w / 2) / 1000, (y + tall / 2) / h], shape: w / tall }
+  }
 
   /* ---------- First screen: the line is written large across the page, then lands on the arm ---------- */
 
-  const arm = $('.hero .ink')
-  const strokes = $$('path', arm)
   const intro = () => {
-    const box = arm.getBoundingClientRect()
-    const unit = box.width / 1000
-    const cx = 476 * unit, cy = 331 * unit             // the middle of the writing, in the photograph
-    const wide = 768 * unit                            // its length along the slope
-    const k = Math.min(innerWidth * .88 / wide, 2.6)
-    arm.style.transformOrigin = `${cx}px ${cy}px`
-    arm.style.transform = `translate(${innerWidth / 2 - box.left - cx}px,${innerHeight * .47 - box.top - cy}px) rotate(-16deg) scale(${k})`
-    const lengths = strokes.map((p) => p.getTotalLength())
-    const total = lengths.reduce((a, b) => a + b, 0)
-    let at = 250
-    const running = strokes.map((p, i) => {
-      const ms = Math.max(60, lengths[i] / total * 2100)
-      const a = p.animate([{ strokeDashoffset: 1, visibility: 'visible' }, { strokeDashoffset: 0, visibility: 'visible' }], { duration: ms, delay: at, easing: 'ease-in-out', fill: 'forwards' })
-      at += ms + 45
-      return a
-    })
-    let landed = false
-    const land = (hurry) => {
+    const line = pen('champagne', window.LINE, true), { cv } = line
+    $('.hero .ink').replaceWith(line.sheet)
+    let landed = false, began = 0, timer
+    const place = () => {
+      cv.style.transform = 'none'
+      const box = cv.getBoundingClientRect()
+      const k = Math.min(innerWidth * .88 / (box.width * 1.02), 2.4)
+      cv.style.transform = `translate(${innerWidth / 2 - box.left - box.width / 2}px,${innerHeight * .46 - box.top - box.height / 2}px) rotate(-16deg) scale(${k})`
+    }
+    const land = () => {
       if (landed) return
       landed = true
       clearTimeout(timer)
-      if (hurry) running.forEach((a) => a.finish())
+      line.draw(1)
+      cv.getBoundingClientRect()
       root.classList.add('land')
-      arm.style.transform = 'none'
-      for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) removeEventListener(e, rush)
-      setTimeout(() => {
-        root.classList.remove('intro', 'land')
-        running.forEach((a) => a.cancel())
-        arm.style.transform = ''
-      }, 1500)
+      cv.style.transform = 'none'
+      for (const e of hurry) removeEventListener(e, land)
+      setTimeout(() => { root.classList.remove('intro', 'land'); line.sheet.remove() }, 2400)
       try { sessionStorage.setItem('seen', '1') } catch (e) {}
     }
-    const rush = () => land(true)
-    const timer = setTimeout(land, at + 260)
-    for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, rush, { passive: true })
+    const hurry = ['wheel', 'touchmove', 'keydown', 'pointerdown']
+    for (const e of hurry) addEventListener(e, land, { passive: true })
+    timer = setTimeout(land, 3000)                            // a slow connection gets the photograph, not a wait
+    place()
+    line.load().then(() => {
+      if (landed) return
+      clearTimeout(timer)
+      const write = (now) => {
+        if (landed) return
+        began ||= now
+        const t = clamp((now - began) / 2500)
+        line.draw(t * .8 + ease(t) * .2)
+        if (t < 1) requestAnimationFrame(write)
+        else timer = setTimeout(land, 420)
+      }
+      requestAnimationFrame(write)
+    })
   }
+
   if (root.classList.contains('intro')) requestAnimationFrame(intro)
 
   /* ---------- Every other tattoo: held still while you scroll. Drawn, a pause, then the photograph soaks through ---------- */
 
   const plates = []
-  const ease = (t) => t * t * (3 - 2 * t)
 
-  const prepare = (holder, [h, line, paths]) => {
+  const near = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); e.target.load() } }), { rootMargin: '150% 0px' })
+
+  const prepare = (holder, id, ink) => {
     const img = $('img', holder)
-    const g = svg('svg', { class: 'ink', viewBox: `0 0 1000 ${h}`, 'stroke-width': line, 'aria-hidden': 'true' })
-    const ps = paths.map((d) => { const p = svg('path', { d, pathLength: 1 }); p.style.cssText = 'stroke-dasharray:1 2;stroke-dashoffset:1;visibility:hidden'; g.append(p); return p })
-    img.parentNode.after(g)
-    const len = ps.map((p) => Math.max(12, p.getTotalLength()))
-    const sum = len.reduce((a, b) => a + b, 0)
-    let run = 0
-    const spans = len.map((l) => { const s = [run / sum, (run += l) / sum]; return s })
-    const shown = ps.map(() => 0)
+    const line = pen(id, ink)
+    img.parentNode.after(line.sheet)
+    holder.load = line.load
+    near.observe(holder)
     // the photograph soaks outwards from the middle of the ink
-    const q = g.getBBox()
-    const cx = (q.x + q.width / 2) / 1000, cy = (q.y + q.height / 2) / h
-    const long = clamp(q.width / q.height, .8, 1.7)
+    const [cx, cy] = line.middle, long = clamp(line.shape, .8, 1.7)
     img.style.cssText += ';mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat'
     img.style.opacity = 0
     let warm = false
-    return (p) => {
+    const draw = (p) => {
       if (p > 0 && !warm) { warm = true; img.decode().catch(() => {}) }        // ready before it is needed
-      const w = clamp(p / .5)
-      spans.forEach(([a, b], i) => {
-        const v = clamp((w - a) / (b - a))
-        if (v === shown[i]) return
-        shown[i] = v
-        ps[i].style.visibility = v ? 'visible' : 'hidden'
-        ps[i].style.strokeDashoffset = 1 - v
-      })
+      line.draw(clamp(p / .5))
       const soak = clamp((p - .6) / .34)
       img.style.opacity = ease(clamp(soak * 3))
       if (soak > 0 && soak < 1) {
@@ -90,8 +127,10 @@
         img.style.webkitMaskSize = img.style.maskSize = `${size * long}px ${size}px`
         img.style.webkitMaskPosition = img.style.maskPosition = `${cx * W - size * long / 2}px ${cy * H - size / 2}px`
       } else img.style.webkitMaskImage = img.style.maskImage = 'none'
-      g.style.opacity = 1 - ease(clamp((p - .88) / .12))
+      line.sheet.style.opacity = 1 - ease(clamp((p - .84) / .14))
     }
+    draw.again = line.again
+    return draw
   }
 
   let ticking = false, last = 0
@@ -129,19 +168,19 @@
     if (plates.length) wake()
   }
   addEventListener('scroll', onScroll, { passive: true })
-  addEventListener('resize', onScroll)
+  addEventListener('resize', () => { onScroll(); for (const p of plates) p.draw.again() })
   onScroll()
 
   if (!still) fetch(window.INK).then((r) => r.json()).then((ink) => {
     for (const fig of $$('.plate[data-ink]')) {
       const set = fig.closest('.set'), row = set.parentNode, card = $('.card', fig)
       const mates = $$('.plate', set), i = mates.indexOf(fig), lag = .3 / mates.length
-      plates.push({ now: 0, draw: prepare($('.frame', fig), ink[fig.dataset.ink]), target: () => wide.matches
+      plates.push({ now: 0, draw: prepare($('.frame', fig), fig.dataset.ink, ink[fig.dataset.ink]), target: () => wide.matches
         ? clamp((along(row, set) - i * lag) / (1 - (mates.length - 1) * lag))      // side by side: one starts, then the next
         : along(fig, card) })
     }
     const stage = $('[data-stage]')
-    plates.push({ now: 0, draw: prepare($('.frame', stage), ink[stage.dataset.stage]), target: () => along(stage, $('.hold', stage)) })
+    plates.push({ now: 0, draw: prepare($('.frame', stage), stage.dataset.stage, ink[stage.dataset.stage]), target: () => along(stage, $('.hold', stage)) })
     for (const p of plates) p.draw(p.now = p.target())
     wake()
   }).catch(() => root.classList.remove('moves'))

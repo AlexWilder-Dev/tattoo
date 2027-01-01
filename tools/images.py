@@ -4,14 +4,16 @@
     python3 tools/images.py              everything
     python3 tools/images.py horse terrie just these
 
-Photographs are cropped and resized, nothing else. The sketch sheets are cut into single
+Photographs are cropped, resized and given one light: colour casts from different phones are
+eased towards each other. How light or dark anyone is stays as it was. Small originals are
+enlarged with a little grain, so they sit beside the sharp ones. The sketch sheets are cut into single
 portraits, and the lips mark is traced from the poster to public/img/lips.svg.
 """
 import json, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import cv2, numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 
 root = Path(__file__).resolve().parent.parent
@@ -32,6 +34,7 @@ PHOTOS = {
     'podcast': ('podcast', (0, 0, 1, .86)),
     'bags': ('bags', (0, 0, 1, 1)),
 }
+TATTOOS = {p['id'] for p in json.loads((root / 'content/pieces.json').read_text())} | {'cat', 'teddy', 'matilda', 'riding', 'amour'}
 # who is on each sheet, left to right and top to bottom; None is left out
 SHEETS = {
     'sketches-1': [None, 'kurt-cobain', 'stevie-wonder', 'ray-charles'],
@@ -42,11 +45,32 @@ SHEETS = {
 }
 
 
+def light(im, skin):
+    """Eases a phone's colour cast. Lightness is left alone, apart from a softer black."""
+    a = cv2.cvtColor(np.asarray(im).astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    if skin:
+        for c, aim in ((1, 7.5), (2, 9)):
+            a[..., c] += (aim - float(np.median(a[..., c]))) * .3
+    a[..., 1:] *= .9
+    a[..., 0] = np.where(a[..., 0] < 22, 5 + a[..., 0] * 17 / 22, a[..., 0])
+    return Image.fromarray((np.clip(cv2.cvtColor(a, cv2.COLOR_LAB2RGB), 0, 1) * 255).round().astype(np.uint8))
+
+
+def enlarge(im):
+    """Twice the size, sharpened, with grain in place of detail the camera never caught."""
+    big = im.resize((im.width * 2, im.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2, 70, 2))
+    grain = np.random.default_rng(7).normal(0, 3.4, (big.height, big.width)).astype(np.float32)
+    grain = cv2.GaussianBlur(grain, (0, 0), .7) * 1.7
+    return Image.fromarray(np.clip(np.asarray(big).astype(np.float32) + grain[..., None], 0, 255).astype(np.uint8))
+
+
 def photo(job):
     name, file, (x, y, w, h) = job
     im = Image.open(src / f'{file}.jpg').convert('RGB')
     W, H = im.size
     im = im.crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H)))
+    im = light(im, skin=name in TATTOOS)
+    if im.width < 1000 and name in TATTOOS | {'bags'}: im = enlarge(im)
     made = []
     for width in WIDTHS:
         last = width >= im.width
@@ -119,7 +143,8 @@ if __name__ == '__main__':
     only = set(sys.argv[1:])
     made = root / 'content/images.json'
     if not only:
-        for f in out.glob('*.*'): f.unlink()
+        for f in out.glob('*.*'):
+            if not f.name.startswith(('ink-', 'paper', 'wash')): f.unlink()
     jobs = [(p['id'], p['photo'][:-4], p['crop']) for p in json.loads((root / 'content/pieces.json').read_text())]
     jobs += [(n, f, c) for n, (f, c) in PHOTOS.items()]
     sizes = json.loads(made.read_text()) if only else {}
