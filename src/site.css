@@ -1,23 +1,28 @@
-@font-face { font-family: Canon; src: url(fonts/Canon-400.woff2) format("woff2"); font-display: swap }
-@font-face { font-family: Canon; src: url(fonts/Canon-400i.woff2) format("woff2"); font-style: italic; font-display: swap }
-@font-face { font-family: Figures; src: url(fonts/figures.woff2) format("woff2"); font-display: swap; unicode-range: U+30-39 }
+@font-face { font-family: Pica; src: url(fonts/Pica-400.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Pica; src: url(fonts/Pica-400i.woff2) format("woff2"); font-style: italic; font-display: swap }
+@font-face { font-family: Double; src: url(fonts/Double-400.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Double; src: url(fonts/Double-400i.woff2) format("woff2"); font-style: italic; font-display: swap }
+@font-face { font-family: Figures; src: url(fonts/figures.woff2) format("woff2"); font-display: swap; unicode-range: U+30-39; size-adjust: 92% }
 
 :root {
-  --paper: #fbfaf7;
+  --paper: #faf7f2;
   --ink: #15110f;
   --grey: #655c57;
   --red: #b30a33;
   --night: #0e0c0c;
-  --sheet: #fffefc;
+  --sheet: #fefcf8;
   --gut: clamp(20px, 4.4vw, 76px);
-  --gap: clamp(96px, 12.5vw, 208px);
+  --gap: clamp(96px, 12vw, 200px);
   --bar: 72px;
+  --m: clamp(16px, 2.3vw, 40px);                       /* bare paper round a picture on a sheet */
   --tooth: url(img/paper.webp);
+  --grain: url(img/grain.webp) 0 0/230px;
+  --head: Figures, Double, "Iowan Old Style", Georgia, serif;
 }
 
 * { box-sizing: border-box; margin: 0 }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 16px); -webkit-text-size-adjust: 100% }
-body { background: var(--paper) var(--tooth) 0 0/480px; color: var(--ink); font: 400 clamp(19px, 1.06rem + .2vw, 22px)/1.5 Figures, Canon, "Iowan Old Style", Georgia, serif; overflow-x: clip }
+body { background: var(--paper) var(--tooth) 0 0/480px; color: var(--ink); font: 400 clamp(20px, 1.1rem + .2vw, 23px)/1.44 Figures, Pica, "Iowan Old Style", Georgia, serif; overflow-x: clip }
 img, svg { display: block; max-width: 100% }
 picture { display: block; height: 100% }
 source { display: none }
@@ -25,10 +30,9 @@ img { width: 100%; height: auto }
 ul, ol { list-style: none; padding: 0 }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px }
 a:hover { color: var(--red) }
-h1, h2 { font-weight: 400; letter-spacing: -.022em; line-height: 1; text-wrap: balance }
-h1 { font-size: clamp(50px, 5.9vw, 124px) }
-h2 { font-size: clamp(44px, 5.5vw, 108px) }
-h3 { font-size: 1.36em; font-weight: 400; line-height: 1.2; letter-spacing: -.008em }
+h1, h2 { font: 400 clamp(50px, 7.6vw, 148px)/.98 var(--head); letter-spacing: -.016em; text-wrap: balance }
+h1 { font-size: clamp(52px, 6.3vw, 130px); line-height: 1.04 }
+h3 { font: 400 1.4em/1.15 var(--head) }
 b { font-weight: 400; font-style: italic }
 p { text-wrap: pretty }
 button, input, select, textarea { font: inherit; color: inherit }
@@ -38,31 +42,50 @@ button { background: none; border: 0; padding: 0; cursor: pointer }
 .skip { position: absolute; left: -999px }
 .skip:focus { left: 12px; top: 12px; z-index: 30; background: var(--paper); padding: 8px 12px }
 .fine { font-size: max(16px, .82em); color: var(--grey) }
-figcaption, .cap { font-style: italic; font-size: max(18px, .95em); line-height: 1.3 }
+figcaption, .cap { font-style: italic; font-size: max(20px, 1.04em); line-height: 1.25 }
 
-/* a block of ink, and a pulled line */
-.solid { display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; padding: .7em 1.35em .74em; line-height: 1.2; transition: background-color .2s }
-.solid:hover { color: var(--paper); background: var(--red) }
+/* a pressed block of ink, a pulled line */
+.solid { position: relative; isolation: isolate; display: inline-block; color: var(--paper); text-decoration: none; padding: .66em 1.25em .7em; line-height: 1.15 }
+.solid::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); -webkit-mask: var(--block) 0 0/100% 100%; mask: var(--block) 0 0/100% 100%; transition: background-color .2s }
+.solid:hover { color: var(--paper) }
+.solid:hover::before { background: var(--red) }
+.hand { position: relative; text-decoration: none; white-space: nowrap }
+.hand::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.14em; height: 7px; background: currentColor; -webkit-mask: var(--under) 0 0/100% 100%; mask: var(--under) 0 0/100% 100% }
 .pen { position: relative }
-.pen::before, .dates ul::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 6px; background: currentColor; -webkit-mask: var(--line-1) 0 0/100% 100%; mask: var(--line-1) 0 0/100% 100% }
+.pen::before, .dates ul::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 8px; background: currentColor; -webkit-mask: var(--line-1) 0 0/100% 100%; mask: var(--line-1) 0 0/100% 100% }
 .pen:nth-child(3n + 2)::before { -webkit-mask-image: var(--line-2); mask-image: var(--line-2) }
 .pen:nth-child(3n)::before { -webkit-mask-image: var(--line-3); mask-image: var(--line-3) }
 
-/* a photograph is a clean rectangle. Paper is only there while something is being drawn on it */
+/* a sheet of handmade cotton paper: its edge and shadow are one picture, cut in nine so it fits any size */
+.sheet { position: relative; isolation: isolate; padding: var(--m) var(--m) calc(var(--m) * .8) }
+.sheet::before { content: ""; position: absolute; inset: -20px; z-index: -1; border: 45px solid transparent; border-image: url(img/sheet.webp) 90 / 45px round; background: linear-gradient(var(--sheet), var(--sheet)) 50%/calc(100% - 62px) calc(100% - 62px) no-repeat border-box }
+.sheet::after { content: ""; position: absolute; inset: 5px; background: var(--grain); pointer-events: none }
+.plate .sheet::before { transform: rotate(-.55deg) }
+.plate:nth-child(even) .sheet::before, .hold .sheet::before { transform: rotate(.6deg) }
+.plate .sheet::after, .hold .sheet::after { inset: 9px }
+
+/* a picture printed on paper by hand: the colour stops where the brush did, and the grain comes through */
 .frame { position: relative; aspect-ratio: var(--r) }
 .frame img { height: 100%; object-fit: cover }
-.moves .plate picture, .moves .stage picture { background: var(--sheet) var(--tooth) 0 0/480px; background-blend-mode: multiply; box-shadow: inset 0 0 0 1px #e8e2da }
+.frame picture { position: relative; -webkit-mask: url(img/print-1.webp) 0 0/100% 100%; mask: url(img/print-1.webp) 0 0/100% 100% }
+figure:nth-child(3n + 2) picture { -webkit-mask-image: url(img/print-2.webp); mask-image: url(img/print-2.webp) }
+figure:nth-child(3n) picture { -webkit-mask-image: url(img/print-3.webp); mask-image: url(img/print-3.webp) }
+.five picture::after, .strip picture::after, .bags picture::after { content: ""; position: absolute; inset: 0; background: var(--grain) }
 .ink { position: absolute; inset: 0; pointer-events: none }
 .ink canvas { position: absolute; display: block }
+.drawn { aspect-ratio: var(--r); position: relative; pointer-events: none }
+.drawn img { position: absolute; inset: 0; width: 100%; height: 100% }
 .mark .lips { fill: var(--red) }
 .mark .bolt { fill: currentColor }
 
 /* the bar */
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: var(--bar); padding: 0 var(--gut); background: var(--paper) var(--tooth) 0 0/480px; transition: background-color .3s, color .3s }
 .top.night { background: var(--night); color: #fff }
-.top.night .solid { color: var(--ink); background: #fff }
-.top.night .solid:hover { color: #fff; background: var(--red) }
-.name { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 1.2em; letter-spacing: -.01em; white-space: nowrap }
+.top.night .solid { color: var(--ink) }
+.top.night .solid::before { background: #fff }
+.top.night .solid:hover { color: #fff }
+.top.night .solid:hover::before { background: var(--red) }
+.name { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 400 1.24em/1 var(--head); white-space: nowrap }
 .name:hover { color: inherit }
 .name .mark { width: 44px; flex: none }
 .top nav { display: flex; align-items: center; gap: clamp(18px, 2.2vw, 36px) }
@@ -80,137 +103,150 @@ figcaption, .cap { font-style: italic; font-size: max(18px, .95em); line-height:
 
 /* first screen */
 .hero { display: flex; flex-direction: column }
-.hero .frame { aspect-ratio: auto; height: min(94vw, 62svh); container-type: size }
+.hero .arm { position: relative; z-index: 1; padding: 4px 10px 0 }
+.hero .frame { aspect-ratio: auto; height: min(86vw, 58svh); container-type: size }
 .hero picture { position: absolute; inset: 0 }
 .hero img { object-position: 50% 30% }
 .hero .ink { --w: max(100cqw, 100cqh * 1.0012); display: none; inset: auto; width: var(--w); height: calc(var(--w) / 1.0012); left: calc((100cqw - var(--w)) * .5); top: calc((100cqh - var(--w) / 1.0012) * .3) }
-.hero .say { padding: 30px var(--gut) 0 }
-.hero .say p { margin-top: 22px; max-width: 27em }
+.hero .say { padding: 34px var(--gut) 0 }
+.hero .say p { margin-top: 20px; max-width: 28em }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px }
-.hero .next { padding-top: 18px; border-top: 1px solid #d9d2cb; color: var(--grey) }
+.hero .next { position: relative; padding-top: 18px; color: var(--grey) }
+.hero .next::before { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 7px; background: #c9c0b8; -webkit-mask: var(--line-2) 0 0/100% 100%; mask: var(--line-2) 0 0/100% 100% }
 .hero .next b { color: var(--red) }
-@media (min-width: 600px) { .hero .frame { height: min(90vw, 70svh) } }
+@media (min-width: 600px) { .hero .frame { height: min(82vw, 66svh) } }
 @media (min-width: 900px) {
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) max(52vw, min(58vw, 86svh)); min-height: min(100svh - var(--bar), 64vw) }
-  .hero .arm { order: 2 }
-  .hero .frame { height: 100%; min-height: 520px }
-  .hero .say { align-self: end; padding: 40px var(--gut) clamp(28px, 3.4vw, 60px) }
-  .hero .say h1 + p { font-size: 1.1em; margin-top: 30px }
-  .hero .next { margin-top: 44px }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) max(53vw, min(58vw, 88svh)); align-items: end }
+  .hero .arm { order: 2; padding: 6px 0 0; margin-right: -14px }
+  .hero .frame { height: calc(min(100svh - var(--bar), 64vw) - var(--m) * 1.8 - 30px); min-height: 440px }
+  .hero .say { padding: 40px var(--gut) clamp(24px, 3vw, 54px) }
+  .hero .say h1 + p { font-size: 1.1em; margin-top: 26px }
+  .hero .next { margin-top: 40px }
 }
 /* while the line is being written the page waits for it. If the script never comes, it stops waiting */
 @keyframes show { from { opacity: 0 } }
-.intro .hero .say, .intro .hero picture { opacity: 0; animation: show .8s 7s backwards }
+.intro .hero .say, .intro .hero picture, .intro .hero .sheet::before, .intro .hero .sheet::after { opacity: 0; animation: show .8s 7s backwards }
 .intro .hero .ink { display: block; z-index: 5 }
-.land .hero .say, .land .hero picture { opacity: 1; animation: none; transition: opacity 1.2s .35s }
+.land .hero .say, .land .hero picture, .land .hero .sheet::before, .land .hero .sheet::after { opacity: 1; animation: arrive 1.2s .35s backwards }
+@keyframes arrive { from { opacity: 0 } }
 .land .hero canvas { transition: transform 1.35s cubic-bezier(.62, 0, .12, 1), opacity .5s 1.3s; opacity: 0 }
 
 /* paper, ink, skin */
 .words, .approach, .people, .dates, .book, .shop { padding: var(--gap) var(--gut) 0 }
 section > header { display: grid; gap: 22px }
 section > header p, .hold header p { max-width: 27em }
-@media (min-width: 900px) { .words > header, .shop > header { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; column-gap: var(--gut) } .words > header p, .shop > header p { padding-bottom: .4em } }
+@media (min-width: 900px) { .words > header, .dates > header, .shop > header { grid-template-columns: minmax(0, 7.6fr) minmax(0, 4.4fr); align-items: end; column-gap: var(--gut) } .words > header p, .dates > header p, .shop > header p { padding-bottom: .5em } }
 
-.plate figcaption { margin-top: 12px }
-.row { margin-top: 56px }
+.sheet figcaption { margin-top: calc(var(--m) * .6); color: #3b332e }
+.row { margin-top: 60px }
 @media (max-width: 799px) {
+  .plate, .last .plate { margin-inline: -6px }
   .plate + .plate { margin-top: 72px }
-  .plate .frame { width: min(100%, (100svh - var(--bar) - 130px) * var(--r)) }
+  .plate .frame { width: min(100%, (100svh - var(--bar) - 170px) * var(--r)); margin-inline: auto }
   /* one at a time, held in the middle of the screen */
   .moves .plate::after { content: ""; display: block; height: 64svh }
   .moves .plate + .plate, .moves .row + .row { margin-top: 24px }
-  .moves .card { position: sticky; top: max(var(--bar) + 10px, (100svh + var(--bar) - (100vw - 2 * var(--gut)) / var(--r) - 74px) / 2) }
+  .moves .card { position: sticky; top: max(var(--bar) + 12px, (100svh + var(--bar) - (100vw - 2 * var(--gut) - 20px) / var(--r) - 104px) / 2) }
 }
 @media (min-width: 800px) {
-  .set { --wide: calc((100svh - var(--bar) - 150px) * var(--sum) + var(--gut) * (var(--n) - 1)); display: flex; align-items: center; justify-content: center; gap: var(--gut); max-width: max(420px, var(--wide)); margin-inline: auto }
-  .plate { flex: var(--r) 1 0; min-width: 0 }
+  .set { --wide: calc((100svh - var(--bar) - 150px - 2 * var(--m)) * var(--sum) + (var(--gut) * .8 + 2 * var(--m)) * var(--n)); display: flex; align-items: center; justify-content: center; gap: calc(var(--gut) * .8); max-width: max(460px, var(--wide)); margin-inline: auto }
+  .plate { flex: var(--r) 1 calc(2 * var(--m)); min-width: 0 }
+  /* the picture is straight and the paper under it is not, as with any print pulled by hand. Turning the picture too makes scrolling heavy */
+  .plate { position: relative; top: -1.2vh }
+  .plate:nth-child(even) { top: 1.6vh }
   .row + .row { margin-top: clamp(72px, 9vw, 140px) }
   .moves .row { height: calc(200svh - var(--bar)); margin-top: 0 }
   .moves .set { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)) }
 }
 
-/* from a picture */
-.pictures { margin-top: var(--gap); background: var(--night); color: #f6f1ee; padding: 0 var(--gut) var(--gap) }
-.pictures .plate figcaption, .pictures .five figcaption { color: #cfc6c0 }
-.moves .pictures picture { --sheet: #fbf8f3; box-shadow: none }
+/* from a picture: a wash of black ink, with the sheets lying on it */
+.pictures { position: relative; margin-top: calc(var(--gap) + 30px); background: var(--night); color: #f6f1ee; padding: 0 var(--gut) var(--gap) }
+.pictures::before, .pictures::after { content: ""; position: absolute; left: 0; right: 0; height: 60px; background: var(--night); -webkit-mask: url(img/edge.webp) 50% 0/900px 60px repeat-x; mask: url(img/edge.webp) 50% 0/900px 60px repeat-x; pointer-events: none }
+.pictures::before { bottom: calc(100% - 2px) }
+.pictures::after { top: calc(100% - 2px); transform: scale(-1) }
+.pictures .five figcaption { color: #d6cdc6 }
 .hold { padding-top: var(--gap) }
 .hold header { display: grid; gap: 18px; margin-bottom: 30px }
-.hold .frame { width: min(100%, 88svh * var(--r)) }
+.hold .frame { width: min(100%, 80svh * var(--r)) }
 .moves .stage { height: 240svh }
 .moves .hold { position: sticky; top: 0; height: 100svh }
 @media (max-width: 799px) {
-  .moves .hold { padding-top: calc(var(--bar) + 14px); display: flex; flex-direction: column }
-  .moves .hold header { margin-bottom: 16px; gap: 10px }
-  .moves .hold h2 { font-size: clamp(40px, 11vw, 64px) }
-  .moves .hold .frame { flex: 1; min-height: 0; aspect-ratio: auto; container-type: size; margin-bottom: 16px }
-  .moves .hold .frame > * { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--r)); height: auto; aspect-ratio: var(--r) }
+  .hold .sheet { width: fit-content; left: 50%; transform: translateX(-50%) }
+  .hold .frame { width: min(100vw - 2 * var(--gut) - 2 * var(--m) + 12px, (100svh - var(--bar) - 262px) * var(--r)) }
+  .moves .hold { padding-top: calc(var(--bar) + 12px) }
+  .moves .hold header { margin-bottom: 24px; gap: 8px }
+  .moves .hold h2 { font-size: clamp(42px, 12vw, 68px) }
 }
 @media (min-width: 800px) {
-  .hold { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gut); align-items: end; padding: calc(var(--bar) + 22px) 0 clamp(20px, 3vw, 44px) }
-  .hold .frame { width: auto; height: calc(100svh - var(--bar) - 22px - clamp(20px, 3vw, 44px)); max-width: 62vw }
+  .hold { --tall: calc(100svh - var(--bar) - 30px - clamp(24px, 3vw, 46px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gut); align-items: end; padding: calc(var(--bar) + 14px) 0 clamp(24px, 3vw, 46px) }
+  .hold .sheet { padding-bottom: var(--m) }
+  .hold .frame { width: calc((var(--tall) - 2 * var(--m)) * var(--r)); max-width: 56vw }
   .hold header { margin: 0 }
-  .hold .cap { margin-top: 10vh }
+  .hold .cap { margin-top: 8vh }
 }
 .five { margin-top: clamp(72px, 9vw, 150px); display: grid; grid-template-columns: 1fr 1fr; gap: 34px 16px }
 .five figure { --r: .8 }
 .five .wide-one { --r: 1.17; grid-column: 1 / -1 }
-.five figcaption, .strip figcaption { margin-top: 10px; font-size: max(17px, .86em) }
-@media (min-width: 800px) { .five { display: flex; gap: clamp(16px, 2.2vw, 36px) } .five figure { flex: var(--r) 1 0 } }
+.five figcaption, .strip figcaption { margin-top: 10px; font-size: max(19px, .96em) }
+@media (min-width: 800px) { .five { display: flex; gap: clamp(16px, 2.2vw, 36px) } .five figure { flex: var(--r) 1 0 } .five figure:nth-child(even) { margin-top: 30px } }
 
 /* how I work */
 .approach { display: grid; gap: 36px }
-.approach h2 { font-size: clamp(64px, 12vw, 236px); line-height: .9; letter-spacing: -.035em }
+.approach h2 { font-size: clamp(66px, 12.6vw, 240px); line-height: .9; letter-spacing: -.028em }
 .face .frame { --r: var(--face) }
+.approach .drawn { width: 62vw }
 .tell ol { display: grid; gap: 34px }
 .tell li { padding-top: 18px }
 .tell li p { margin-top: 4px; max-width: 32em }
-blockquote { margin: 64px 0 0; font-style: italic; font-size: clamp(32px, 3.1vw, 58px); line-height: 1.12; letter-spacing: -.01em; color: var(--red) }
+blockquote { margin: 60px 0 0; font: italic 400 clamp(36px, 3.6vw, 66px)/1.06 var(--head); color: var(--red) }
 .bio { margin-top: 40px; max-width: 34em }
 @media (min-width: 800px) {
   .approach { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gut); row-gap: 0 }
-  .approach h2 { grid-column: 1 / -1; position: relative; z-index: 1; margin-bottom: -.34em; pointer-events: none }
+  .approach h2 { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 1; margin-bottom: -.34em; pointer-events: none }
   .face { grid-column: 2; grid-row: 2 }
+  .approach .drawn { grid-column: 2; grid-row: 1; align-self: start; justify-self: end; width: min(25vw, 460px); margin-top: 1.4vw }
   .tell { grid-column: 1; grid-row: 2; padding-top: clamp(120px, 14vw, 250px) }
 }
 
 /* arms you might know */
-.names { margin-top: 26px; font-style: italic; font-size: clamp(25px, 2.5vw, 46px); line-height: 1.28; max-width: 27em; text-wrap: balance; color: var(--grey) }
+.names { margin-top: 28px; font: italic 400 clamp(29px, 3.5vw, 64px)/1.16 var(--head); max-width: 23em }
 .names span { white-space: nowrap }
 .names span:not(:last-child)::after { content: "," }
 .strip { margin: 44px calc(var(--gut) * -1) 0; padding: 10px var(--gut) 16px; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--gut) }
 .strip figure { --r: .8; flex: 0 0 62vw; scroll-snap-align: start }
-@media (min-width: 800px) { .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.2vw, 36px); overflow: visible } }
+@media (min-width: 800px) { .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(18px, 2.6vw, 44px); overflow: visible } .strip figure:nth-child(even) { margin-top: 34px } }
 
 /* where I'll be */
-.dates ul { position: relative; margin-top: 44px }
-.dates ul::after { top: auto }
-.dates li { padding: 20px 0 22px; display: grid; gap: 2px 20px; grid-template-columns: 1fr auto }
-.dates h3 { grid-column: 1 / -1; font-size: clamp(34px, 3.3vw, 62px); line-height: 1.1; letter-spacing: -.015em }
-.dates h3 small { font-size: max(17px, .36em); font-style: italic; color: var(--grey); letter-spacing: 0; margin-left: .3em }
+.dates ul { position: relative; margin-top: clamp(40px, 5vw, 80px) }
+.dates ul::after { top: auto; bottom: -4px }
+.dates li { padding: 20px 0 18px; display: grid; gap: 2px 20px; grid-template-columns: 1fr auto }
+.dates h3 { grid-column: 1 / -1; font-size: clamp(44px, 5.6vw, 100px); line-height: .98; letter-spacing: -.012em }
+.dates h3 small { font: italic 400 max(19px, .24em)/1.4 Figures, Pica, serif; color: var(--grey); display: block; letter-spacing: 0 }
 .dates .status { grid-column: 1; color: var(--grey); font-style: italic }
-.dates li a { grid-column: 2; grid-row: 2 / span 2; align-self: end }
+.dates li a { grid-column: 2; grid-row: 2 / span 2; align-self: end; margin-bottom: .2em }
 .dates [data-status=open] h3, .dates [data-status=open] .status { color: var(--red) }
 .dates .here .when::before { content: "Here now. "; font-style: italic }
 @media (min-width: 900px) {
-  .dates { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gut); align-items: start }
-  .dates > header { position: sticky; top: calc(var(--bar) + 40px) }
-  .dates ul { margin-top: 12px }
-  .dates li { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) minmax(0, 3fr); align-items: baseline; padding: 24px 0 26px }
-  .dates h3 { grid-column: 1; grid-row: 1 / span 2 }
-  .dates .when { grid-column: 2 }
-  .dates .status { grid-column: 2 }
-  .dates li a { grid-column: 3; grid-row: 1; align-self: auto; justify-self: end }
+  .dates li { grid-template-columns: minmax(0, 5.6fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2.2fr); align-items: baseline; padding: 24px 0 16px }
+  .dates h3 { grid-column: 1 }
+  .dates .status { grid-column: 3 }
+  .dates li a { grid-column: 4; grid-row: 1; align-self: auto; justify-self: end; margin: 0 }
 }
 
-/* the letter */
-.letter { margin-top: clamp(40px, 5vw, 84px); max-width: 32em; font-size: clamp(23px, 2.35vw, 40px); line-height: 1.78; letter-spacing: -.005em }
-@media (min-width: 900px) { .letter { margin-left: calc((100vw - 2 * var(--gut)) / 12 * 2) } }
+/* the letter, on a sheet of its own */
+.letter { margin: clamp(44px, 5vw, 84px) -6px 0; padding: clamp(36px, 6vw, 100px) clamp(24px, 6.4vw, 110px); font-size: clamp(23px, 2.1vw, 35px); line-height: 1.78 }
+.letter::after { z-index: -1 }
+.letter .drawn { display: none }
+@media (min-width: 900px) {
+  .letter { margin-inline: 0; max-width: 1480px; padding-right: 25% }
+  .letter .drawn { display: block; position: absolute; right: 7%; bottom: clamp(40px, 6vw, 90px); width: 14% }
+}
 .letter > p + p { margin-top: .6em }
 .letter input, .letter select, .letter textarea { border: 0; border-bottom: 1px solid #6b605a; border-radius: 0; background: transparent; padding: 0 .15em; line-height: 1.3; font-style: italic; color: var(--red); max-width: 100%; appearance: none }
 .letter input:not([type=date]) { width: calc(var(--n) * .5em) }
 .nb { display: inline-flex; max-width: 100%; white-space: nowrap; align-items: baseline }
 .nb input { min-width: 0; flex: 0 1 auto }
-@media (max-width: 799px) { .letter input[name=name] { width: 8.5em } .letter input[name=email] { width: 9.5em } }
+@media (max-width: 799px) { .letter input[name=name] { width: 7.4em } .letter input[name=email] { width: 9em } }
 .letter select { padding-right: .9em; background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) right .36em top 55%/.3em .3em no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right .07em top 55%/.3em .3em no-repeat }
 .letter select option { color: var(--ink) }
 .letter textarea { display: block; width: 100%; resize: vertical; margin-top: .1em; border: 0; padding: 0 .15em; line-height: 1.6em; background: repeating-linear-gradient(transparent 0 calc(1.6em - 1.5px), #a89d96 calc(1.6em - 1.5px) 1.6em) local; field-sizing: content; min-height: 4.8em }
@@ -234,23 +270,23 @@ blockquote { margin: 64px 0 0; font-style: italic; font-size: clamp(32px, 3.1vw,
 .wall { margin-top: clamp(36px, 5vw, 80px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 16px; align-items: end }
 .wall a { display: block; text-decoration: none }
 .wall img { aspect-ratio: 5/6; object-fit: contain; object-position: bottom; mix-blend-mode: multiply; transition: transform .35s cubic-bezier(.2, .8, .2, 1); transform-origin: bottom }
-.wall span { display: block; margin-top: 12px; font-style: italic; font-size: 18px; line-height: 1.15; text-align: center; min-height: 2.3em }
+.wall span { display: block; margin-top: 12px; font-style: italic; font-size: 20px; line-height: 1.15; text-align: center; min-height: 2.3em }
 .wall a:hover img { transform: scale(1.04) }
 .bags { --r: .872; margin-top: 56px; display: grid; gap: 16px }
-.bags p { font-size: clamp(25px, 2.5vw, 46px); line-height: 1.25 }
+.bags p { font: 400 clamp(28px, 3vw, 54px)/1.16 var(--head) }
 @media (min-width: 800px) { .wall { grid-template-columns: repeat(6, 1fr); gap: 52px clamp(16px, 2.6vw, 44px) } .wall span { min-height: 0 } .bags { grid-template-columns: 33% 1fr; gap: var(--gut); align-items: end } }
 
 /* see you soon */
 .end { margin-top: var(--gap); padding: 0 var(--gut) 40px }
 .sign { display: grid; gap: 20px; align-content: end }
 .sign .big { width: clamp(150px, 15vw, 240px) }
-.may { font-size: clamp(32px, 3.1vw, 58px); line-height: 1.08; letter-spacing: -.015em }
+.may { font: 400 clamp(38px, 3.6vw, 64px)/1 var(--head); letter-spacing: -.01em }
 .sign p:not(.may) { line-height: 1.6; overflow-wrap: anywhere }
 @media (max-width: 799px) { .sign { margin-top: 48px } }
 @media (min-width: 800px) {
   .end { padding-bottom: 0 }
   .last .set { max-width: none; justify-content: space-between; align-items: center; padding-bottom: 24px }
-  .last .plate { flex: 0 1 calc((100svh - var(--bar) - 130px) * var(--r)) }
+  .last .plate { flex: 0 1 calc((100svh - var(--bar) - 160px - 2 * var(--m)) * var(--r) + 2 * var(--m)) }
   .sign { flex: 0 0 30% }
 }
 

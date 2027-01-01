@@ -1,6 +1,6 @@
 // Opens the built site in a real browser and tries everything a visitor can do.
 //
-//     node build.mjs && node tools/check.mjs      needs Playwright; about 15 seconds
+//     node build.mjs && node tools/check.mjs      needs Playwright; about 25 seconds
 
 import { createRequire } from 'node:module'
 import { createServer } from 'node:http'
@@ -21,7 +21,14 @@ const bad = []
 let passed = 0
 const is = (ok, what, got) => { if (ok) passed++; else bad.push(got === undefined ? what : `${what} (got ${JSON.stringify(got)})`) }
 
+// a few pages at a time, so that the ones being timed are not waiting for the others
+let free = 5
+const queue = []
+const turn = () => free > 0 ? void free-- : new Promise((ok) => queue.push(ok))
+const done = () => queue.length ? queue.shift()() : free++
+
 const visit = async (name, { size = [1280, 800], query = '', seen = true, ...opts }, test) => {
+  await turn()
   const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, permissions: ['clipboard-read', 'clipboard-write'], ...opts })
   const p = await c.newPage()
   p.on('pageerror', (e) => bad.push(`${name}: ${e.message}`))
@@ -36,6 +43,7 @@ const visit = async (name, { size = [1280, 800], query = '', seen = true, ...opt
   if (seen && opts.javaScriptEnabled !== false) await p.addInitScript(() => sessionStorage.setItem('seen', '1'))
   try { await p.goto(home + query); await test(p, (ok, what, got) => is(ok, `${name}: ${what}`, got)) } catch (e) { bad.push(`${name}: ${e.message.split('\n')[0]}`) }
   await c.close()
+  done()
 }
 const jump = (p, y) => p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y)
 const walk = async (p, step = .6) => {
@@ -47,14 +55,18 @@ const jobs = []
 for (const w of [320, 360, 390, 768, 1024, 1440, 1920]) jobs.push(visit(`${w}px`, { size: [w, w < 600 ? 780 : 900] }, async (p, is) => {
   await walk(p)
   await p.waitForTimeout(500)
-  const wide = await p.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => !e.closest('.strip, svg') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className || e.tagName).slice(0, 4))
-  is(!wide.length, 'nothing runs off the side', wide)
+  const wide = await p.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => !e.closest('.strip, svg') && !e.matches('.hero .arm, .hero .sheet') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className || e.tagName).slice(0, 4))
+  is(!wide.length, 'nothing runs off the side but the first sheet, which is meant to', wide)
+  is(await p.evaluate(() => { scrollTo(200, scrollY); return scrollX }) === 0, 'the page cannot slide sideways')
   const blank = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.alt))
   is(!blank.length, 'every picture loads', blank)
 }))
 
 jobs.push(visit('opening', { seen: false }, async (p, is) => {
   is(await p.evaluate(() => document.documentElement.classList.contains('intro')), 'starts on blank paper')
+  await p.waitForFunction(() => document.documentElement.classList.contains('land'), null, { timeout: 15000, polling: 'raf' })
+  const fade = await p.evaluate(() => ['.say', '.hero picture'].map((s) => +getComputedStyle(document.querySelector(s)).opacity))
+  is(fade.every((v) => v < .9), 'the photograph and words fade in round the line', fade)
   await p.waitForFunction(() => !document.documentElement.classList.contains('intro'), null, { timeout: 15000 })
   is(await p.evaluate(() => !document.documentElement.classList.contains('intro') && getComputedStyle(document.querySelector('.say')).opacity === '1' && getComputedStyle(document.querySelector('.hero img')).opacity === '1'), 'ends on the photograph and words')
   const off = await p.evaluate(() => window.off)
@@ -116,6 +128,30 @@ const whole = async (p, is) => {
   is(!hidden, 'every photograph is visible', hidden)
   is(await p.isVisible('h1') && await p.isVisible('[data-letter]') && await p.isVisible('#dates li'), 'words, dates and letter are all there')
 }
+// the drawings in the margins draw themselves as they come up the screen, and are simply there when nothing can move
+const margins = (p) => p.evaluate(() => [...document.querySelectorAll('[data-drawn]')].map((el) => {
+  const cv = el.querySelector('canvas')
+  if (!cv) return el.querySelector('img')?.complete ? 'picture' : 'missing'
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data
+  let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i]
+  return n
+}))
+jobs.push(visit('margin drawings', {}, async (p, is) => {
+  const at = async (sel, v) => { await jump(p, await p.evaluate(([sel, v]) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + scrollY - innerHeight * v }, [sel, v])); await p.waitForTimeout(900) }
+  const start = await margins(p)
+  is(start.length === 2 && start.every((n) => n === 0), 'start blank', start)
+  await at('.approach .drawn', .65); const part = (await margins(p))[0]
+  await at('.approach .drawn', .1); const full = (await margins(p))[0]
+  is(part > 0 && part < full, 'the hands are drawn as they come up the screen', [part, full])
+  await at('.approach .drawn', .95); is((await margins(p))[0] >= full, 'and stay drawn on the way back')
+  await at('.letter .drawn', .1); is((await margins(p))[1] > 0, 'the lily is drawn beside the letter')
+}))
+for (const [name, opts] of [['reduced motion', { reducedMotion: 'reduce' }], ['no script', { javaScriptEnabled: false }]]) jobs.push(visit(`margin drawings, ${name}`, opts, async (p, is) => {
+  await walk(p); await p.waitForTimeout(400)
+  const seen = await margins(p)
+  is(seen.length === 2 && seen.every((n) => n === 'picture'), 'are there as pictures', seen)
+}))
+
 jobs.push(visit('reduced motion', { reducedMotion: 'reduce', seen: false }, whole))
 jobs.push(visit('no script', { javaScriptEnabled: false }, async (p, is) => {
   is(await p.isVisible('h1') && await p.isVisible('.hero img') && await p.isVisible('[data-letter]'), 'the page is complete')

@@ -75,7 +75,8 @@
       root.classList.add('land')
       cv.style.transform = 'none'
       for (const e of hurry) removeEventListener(e, land)
-      setTimeout(() => { root.classList.remove('intro', 'land'); line.sheet.remove() }, 2400)
+      const landing = Promise.allSettled(document.getAnimations().map((a) => a.finished))          // however long that takes on this machine
+      Promise.race([landing, new Promise((ok) => setTimeout(ok, 6000))]).then(() => { root.classList.remove('intro', 'land'); line.sheet.remove() })
       try { sessionStorage.setItem('seen', '1') } catch (e) {}
     }
     const hurry = ['wheel', 'touchmove', 'keydown', 'pointerdown']
@@ -181,6 +182,18 @@
     }
     const stage = $('[data-stage]')
     plates.push({ now: 0, draw: prepare($('.frame', stage), stage.dataset.stage, ink[stage.dataset.stage]), target: () => along(stage, $('.hold', stage)) })
+    // a drawing in the margin is drawn once, as it comes up the screen, and stays
+    for (const el of $$('[data-drawn]')) {
+      const line = pen(el.dataset.drawn, ink[el.dataset.drawn])
+      let far = 0
+      line.cv.style.cssText = 'inset:0;width:100%;height:100%'
+      el.replaceChildren(line.sheet)
+      el.load = line.load
+      near.observe(el)
+      const draw = (v) => line.draw(v)
+      draw.again = line.again
+      plates.push({ now: 0, draw, target: () => { const r = el.getBoundingClientRect(); return r.height ? far = Math.max(far, clamp((innerHeight * .9 - r.top) / (innerHeight * .35 + r.height * .6))) : 0 } })
+    }
     for (const p of plates) p.draw(p.now = p.target())
     wake()
   }).catch(() => root.classList.remove('moves'))
