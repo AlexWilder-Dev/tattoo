@@ -48,10 +48,10 @@ All from Terrie's own site, saved in `photos/` with location and camera data rem
 
 ## Design reasoning
 
-- **Paper, ink, skin.** That is the job: a note, a needle, an arm. So the page does it in that order. The line is traced from the tattoo in the photograph, so when the photograph comes up it lands exactly underneath.
-- **Type.** Terrie's poster and bags are typed, so the site is typed too, in Courier Prime. No script font: real handwriting is the only handwriting here.
+- **Paper, ink, skin.** That is the job: a note, a needle, an arm. So the page does it in that order, and holds still while it happens: blank sheet, finished drawing, then the photograph. The line is traced from the tattoo, so the photograph lands exactly underneath.
+- **Type.** The first version was set in a typewriter face, after Terrie's poster and bags, and felt like a computer. IM Fell DW Pica was cut in the 1600s and keeps the wobble of ink pressed into paper, which sits better beside real handwriting. Its figure 1 reads as a capital I, no good for tour dates, so figures come from Averia Serif Libre. No script font: real handwriting is the only handwriting here.
+- **Material.** Terrie's work is careful and warm, so the page is made of things a hand leaves behind: torn sheets, pulled lines, a watercolour wash. The roughness stays at the edges, and the photographs are untouched.
 - **Colour.** White paper and black ink. The red `#b30a33` is from the lips-and-bolt mark on the poster.
-- **Try it on.** People hesitate over size and place. The arm is drawn to scale, one unit to a millimetre, and the chosen size and place go straight into the letter.
 - **A letter, not a form.** Terrie tattoos people's letters, so booking is writing one. It asks for what the current form asks for, plus the story. One thing the current form does that this does not: it takes picture uploads. Here the visitor attaches them to the email, and the page says so.
 
 ## What Terrie most wants from this

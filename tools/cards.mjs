@@ -4,12 +4,13 @@
 
 import { createRequire } from 'node:module'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
+import { hand } from '../src/hand.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 const root = new URL('../public/', import.meta.url)
 const json = (f) => JSON.parse(readFileSync(new URL(`../content/${f}.json`, import.meta.url)))
 const uri = (f, type) => `data:${type};base64,${readFileSync(new URL(f, root)).toString('base64')}`
-const font = [400, 700].map((w) => `@font-face { font-family: C; font-weight: ${w}; src: url(${uri(`fonts/CourierPrime-${w}.woff2`, 'font/woff2')}) }`).join('')
+const font = [['400', 'normal'], ['400i', 'italic']].map(([f, s]) => `@font-face { font-family: C; font-style: ${s}; src: url(${uri(`fonts/Fell-${f}.woff2`, 'font/woff2')}) }`).join('') + hand()
 const lips = json('lips'), { champagne } = json('traces')
 const mark = `<svg viewBox="${lips.viewBox}"><path fill="#b30a33" fill-rule="evenodd" d="${lips.lips}"/><path fill="#15110f" d="${lips.bolt}"/></svg>`
 
@@ -30,15 +31,16 @@ const shot = async (width, height, html, file, opts = {}) => {
 }
 await Promise.all([
   shot(1200, 630, `<style>
-    .arm { position: absolute; right: 0; top: 0; width: 680px; height: 680px } .arm > * { position: absolute; inset: 0; width: 100%; height: 100% }
+    body { background: #faf8f5 url(${uri('img/paper.webp', 'image/webp')}) 0 0/480px }
+    .arm { position: absolute; right: -34px; top: -30px; width: 690px; height: 690px; mask: var(--torn-1) 0 0/100% 100% } .arm > * { position: absolute; inset: 0; width: 100%; height: 100% }
     .mark { position: absolute; left: 46px; top: 48px; width: 150px }
-    h1 { position: absolute; left: 44px; top: 262px; font: 400 66px/.96 C; letter-spacing: -.055em }
-    p { position: absolute; left: 46px; bottom: 46px; font: 400 27px/1.35 C; letter-spacing: -.03em }
+    h1 { position: absolute; left: 44px; top: 190px; font: 400 90px/1.05 C; letter-spacing: -.012em }
+    p { position: absolute; left: 46px; bottom: 40px; font: 400 31px/1.25 C }
   </style>
   <div class="arm"><img src="${uri('img/champagne-828.webp', 'image/webp')}"><svg viewBox="0 0 1000 ${champagne.h}" fill="none" stroke="#15110f" stroke-linecap="round" stroke-linejoin="round" stroke-width="${champagne.line}">${champagne.strokes.map((d) => `<path d="${d}"/>`).join('')}</svg></div>
   <div class="mark">${mark}</div>
   <h1>Her<br>grandma’s<br>handwriting.</h1>
-  <p><b>Terrie Titouu Tattoo</b><br>London, and on the road</p>`, 'og.jpg', { type: 'jpeg', quality: 86 }),
+  <p>Terrie Titouu Tattoo<br><i>London, and on the road</i></p>`, 'og.jpg', { type: 'jpeg', quality: 86 }),
   shot(180, 180, `<div style="width:180px">${icon('#fff')}</div>`, 'apple-touch-icon.png'),
   shot(32, 32, `<div style="width:32px">${icon()}</div>`, 'favicon-32.png', { omitBackground: true }),
 ])

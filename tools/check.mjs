@@ -1,6 +1,6 @@
 // Opens the built site in a real browser and tries everything a visitor can do.
 //
-//     node build.mjs && node tools/check.mjs      needs Playwright; about 20 seconds
+//     node build.mjs && node tools/check.mjs      needs Playwright; about 15 seconds
 
 import { createRequire } from 'node:module'
 import { createServer } from 'node:http'
@@ -37,7 +37,7 @@ const walk = async (p, step = .6) => {
 
 const jobs = []
 
-for (const w of [320, 390, 768, 1024, 1440, 1920]) jobs.push(visit(`${w}px`, { size: [w, w < 600 ? 780 : 900] }, async (p, is) => {
+for (const w of [320, 360, 390, 768, 1024, 1440, 1920]) jobs.push(visit(`${w}px`, { size: [w, w < 600 ? 780 : 900] }, async (p, is) => {
   await walk(p)
   await p.waitForTimeout(500)
   const wide = await p.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => !e.closest('.strip, svg') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className || e.tagName).slice(0, 4))
@@ -59,22 +59,39 @@ jobs.push(visit('opening, interrupted', { seen: false }, async (p, is) => {
   is(await p.evaluate(() => getComputedStyle(document.querySelector('.say')).opacity === '1'), 'scrolling skips to the end')
 }))
 
-jobs.push(visit('tattoos', {}, async (p, is) => {
-  await p.waitForSelector('.stage.live')
-  for (const id of await p.$$eval('.plate[data-ink]', (a) => a.map((e) => e.dataset.ink))) {
-    const top = await p.$eval(`.plate[data-ink=${id}] .frame`, (e) => { const r = e.getBoundingClientRect(); return r.top + scrollY + r.height / 2 - innerHeight * .48 })
-    await jump(p, top)
-    await p.waitForTimeout(950)
-    const o = await p.$eval(`.plate[data-ink=${id}] img`, (e) => +getComputedStyle(e).opacity)
-    is(o > .97, `${id} has become a photograph by the middle of the screen`, o)
+// each tattoo is drawn while it is held still, finished before the photograph starts, and a photograph before it lets go
+for (const size of [[1280, 800], [390, 844], [768, 1024]]) for (const half of [0, 1]) jobs.push(visit(`tattoos at ${size[0]}px`, { size }, async (p, is) => {
+  await p.waitForSelector('.stage .ink')
+  const look = (id) => p.evaluate((id) => {
+    const f = document.querySelector(id === 'hug' ? '.stage .frame' : `.plate[data-ink=${id}] .frame`)
+    const all = [...f.querySelectorAll('.ink path')], r = f.getBoundingClientRect()
+    return { done: all.filter((e) => +e.style.strokeDashoffset === 0).length / all.length, photo: +f.querySelector('img').style.opacity, top: Math.round(r.top), seen: r.top >= 0 && r.bottom <= innerHeight + 2 }
+  }, id)
+  // goes to a point in the scroll, waits for the page to get there, and makes sure it stays
+  const go = async (id, at, right) => {
+    await jump(p, await p.evaluate(([id, at]) => {
+      const fig = document.querySelector(id === 'hug' ? '.stage' : `.plate[data-ink=${id}]`)
+      const wide = innerWidth >= 800, track = id === 'hug' ? fig : wide ? fig.closest('.row') : fig
+      const held = track.querySelector(id === 'hug' ? '.hold' : wide ? '.set' : '.card')
+      const r = track.getBoundingClientRect()
+      return r.top + scrollY - parseFloat(getComputedStyle(held).top) + (r.height - held.offsetHeight) * at
+    }, [id, at]))
+    let now = await look(id)
+    for (let i = 0; i < 40 && !right(now); i++) { await p.waitForTimeout(100); now = await look(id) }
+    await p.waitForTimeout(150)
+    return look(id)
   }
-  const y = await p.$eval('.stage', (e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.height] })
-  await jump(p, y[0] + y[1] * .35)
-  await p.waitForTimeout(900)
-  is(await p.$eval('.stage img', (e) => +e.style.opacity < .1), 'the portrait is being drawn')
-  await jump(p, y[0] + y[1] - 820)
-  await p.waitForTimeout(1100)
-  is(await p.$eval('.stage img', (e) => +e.style.opacity > .97), 'the portrait has become a photograph')
+  const blank = (v) => v.done < .15 && v.photo === 0 && v.seen
+  const photo = (v) => v.done === 1 && v.photo === 1 && v.seen
+  const drawn = (v) => v.done === 1 && v.photo === 0
+  for (const id of ['hug', ...await p.$$eval('.plate[data-ink]', (a) => a.map((e) => e.dataset.ink))].filter((_, i) => i % 2 === half)) {
+    const start = await go(id, 0, blank), end = await go(id, .99, photo)
+    is(blank(start), `${id} starts as blank paper, all in view`, start)
+    is(photo(end), `${id} is a photograph before it moves on`, end)
+  }
+  if (half) return
+  const pause = await go('hug', .53, drawn)
+  is(drawn(pause), 'the drawing is finished before the photograph starts', pause)
 }))
 
 const whole = async (p, is) => {
@@ -86,7 +103,7 @@ const whole = async (p, is) => {
 jobs.push(visit('reduced motion', { reducedMotion: 'reduce', seen: false }, whole))
 jobs.push(visit('no script', { javaScriptEnabled: false }, async (p, is) => {
   is(await p.isVisible('h1') && await p.isVisible('.hero img') && await p.isVisible('[data-letter]'), 'the page is complete')
-  is(!(await p.isVisible('#try')), 'the arm stays away')
+  is(await p.$$eval('.frame img', (a) => a.every((i) => getComputedStyle(i).opacity === '1')), 'every photograph is simply there')
 }))
 
 const text = (p, s) => p.$eval(s, (e) => e.textContent)
@@ -117,34 +134,6 @@ jobs.push(visit('letter', { query: '?now=2027-01-01' }, async (p, is) => {
   await p.click('[data-copy]')
   const sent = await p.evaluate(() => navigator.clipboard.readText())
   is(['My name is Ana Ruiz & Co, I was born on 1 June 1990', 'tattoo me in Freetown', 'My nan’s “love you”\nfrom a card', 'on my wrist, about 6 cm wide', 'See you soon,\nAna Ruiz & Co'].every((s) => sent.includes(s)), 'the letter says everything', sent)
-}))
-
-for (const phone of [false, true]) jobs.push(visit(phone ? 'arm, phone' : 'arm', phone ? { size: [390, 844], hasTouch: true, isMobile: true } : {}, async (p, is) => {
-  const read = () => text(p, '[data-read]')
-  await p.locator('.bench').scrollIntoViewIfNeeded()
-  is(await read() === 'About 10 cm, inner forearm, reading along the arm.', 'starts with Grandma’s line', await read())
-  const at = async (s) => { await p.locator(s).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(80); return p.locator(s).boundingBox() }
-  let b = await at('.words-on .hit')
-  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2 + 300, b.y + b.height / 2, { steps: 5 }); await p.mouse.up()
-  is(/wrist/.test(await read()), 'dragging it along reaches the wrist', await read())
-  await p.fill('[data-size]', '5.5')
-  is((await read()).startsWith('About 5½ cm'), 'the size changes', await read())
-  await p.click('[data-mode=write]')
-  b = await at('[data-pad] canvas')
-  for (const o of [0, 60]) { await p.mouse.move(b.x + 40 + o, b.y + 50); await p.mouse.down(); await p.mouse.move(b.x + 70 + o, b.y + 130, { steps: 6 }); await p.mouse.move(b.x + 95 + o, b.y + 60, { steps: 6 }); await p.mouse.up() }
-  is(await p.$eval('.words-on image', (e) => e.getAttribute('href').length > 400), 'writing appears on the arm')
-  await p.setInputFiles('[data-file]', new URL('../research/photos/champagne.jpg', import.meta.url).pathname)
-  await p.waitForFunction(() => document.querySelector('[data-pad]').classList.contains('pic'))
-  b = await at('[data-pad] canvas')
-  await p.mouse.move(b.x + b.width * .2, b.y + b.height * .7); await p.mouse.down(); await p.mouse.move(b.x + b.width * .91, b.y + b.height * .93, { steps: 6 }); await p.mouse.up()
-  await p.waitForTimeout(300)
-  const ratio = await p.$eval('.words-on image', (e) => e.getAttribute('width') / e.getAttribute('height'))
-  is(ratio > 2.2 && ratio < 6, 'a photo of a note is lifted off the paper', ratio)
-  const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-save]')])
-  is(d.suggestedFilename() === 'my-tattoo-idea.png', 'the picture saves')
-  if (process.env.SHOTS) { await d.saveAs(`${process.env.SHOTS}/saved-${phone ? 'phone' : 'desk'}.png`); await at('.bench'); await p.screenshot({ path: `${process.env.SHOTS}/arm-${phone ? 'phone' : 'desk'}.png`, fullPage: false }) }
-  await p.click('[data-use]')
-  is(/wrist|forearm/.test(await p.inputValue('[name=where]')) && await p.inputValue('[name=size]') === '5.5', 'size and place go into the letter')
 }))
 
 await Promise.all(jobs)

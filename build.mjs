@@ -6,6 +6,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { page } from './src/page.mjs'
+import { hand } from './src/hand.mjs'
 
 const url = process.env.SITE_URL || 'https://alexwilder-dev.github.io/tattoo/'
 const topic = process.env.NTFY_TOPIC || ''
@@ -22,7 +23,8 @@ const traces = json('content/traces.json')
 const lips = json('content/lips.json')
 
 // Stop here rather than publish a page with a hole in it
-const shown = [...work.words.left, ...work.words.right, work.pictures.stage, ...work.pictures.left, ...work.pictures.right, ...work.pictures.small]
+const drawn = [...work.words.flat(), work.pictures.stage, ...work.pictures.rows.flat()]
+const shown = [...drawn, ...work.pictures.small]
 for (const p of shown) {
   if (!images[p.id]) throw new Error(`${p.id}: no image. Run python3 tools/images.py`)
   if (!p.alt || !p.from) throw new Error(`${p.id}: needs alt and from in content/work.json`)
@@ -33,7 +35,9 @@ for (const s of dates.stops) {
   for (const d of [s.from, s.to]) if (d && !/^\d{4}-\d\d-\d\d$/.test(d)) throw new Error(`${s.place}: "${d}" is not a date like 2027-01-05`)
 }
 
-const css = read('src/site.css')
+for (const p of drawn) if (!traces[p.id]) throw new Error(`${p.id}: not traced yet. Run python3 tools/trace.py ${p.id}`)
+
+const css = hand() + read('src/site.css')
 const js = read('src/site.js')
 const { champagne, ...rest } = traces
 const ink = JSON.stringify(Object.fromEntries(Object.entries(rest).map(([k, t]) => [k, [t.h, t.line, t.strokes]])))
