@@ -1,0 +1,182 @@
+{
+  "words": {
+    "left": [
+      {
+        "id": "fondest",
+        "says": "Fondest love,",
+        "from": "Her grandma’s handwriting",
+        "alt": "“Fondest love,” tattooed above the elbow, copied from the birthday card from her grandma that lies open beside the arm."
+      },
+      {
+        "id": "loveyou",
+        "says": "Love you xx",
+        "from": "Her husband’s handwriting",
+        "alt": "“Love you xx” tattooed on the forearm, next to the scrap of paper her husband wrote it on."
+      },
+      {
+        "id": "fun",
+        "says": "fun, love and adventure x",
+        "from": "From a card, a loved one",
+        "alt": "“fun, love and adventure x” tattooed in tiny handwriting along the ribs."
+      }
+    ],
+    "right": [
+      {
+        "id": "thankyou",
+        "says": "Thank you. x",
+        "from": "Her mum’s handwriting",
+        "alt": "“Thank you. x” tattooed on the arm, beside the card it came from, which is decorated with pressed flowers."
+      },
+      {
+        "id": "pook",
+        "says": "My special Pook, love you xxxx",
+        "from": "Her dad’s handwriting",
+        "alt": "“My special Pook, love you xxxx” in capitals on the forearm, beside the birthday card from Dada."
+      },
+      {
+        "id": "moon",
+        "says": "To the moon and back",
+        "from": "Her mum’s handwriting",
+        "alt": "“To the moon and back” running down a freckled upper arm."
+      }
+    ]
+  },
+  "pictures": {
+    "stage": {
+      "id": "hug",
+      "from": "From a picture of her and her grandmother",
+      "alt": "A fine line tattoo of a young woman and her grandmother, cheek to cheek, the older woman’s hand resting on her arm."
+    },
+    "left": [
+      {
+        "id": "horse",
+        "from": "In memory of her horse",
+        "alt": "A line drawing of a horse’s head on a forearm, next to the phone photo it was drawn from."
+      },
+      {
+        "id": "mum",
+        "from": "Her mum, and her mum’s favourite flower",
+        "alt": "A tattoo of a woman’s face, her eyes and hair made of peonies."
+      }
+    ],
+    "right": [
+      {
+        "id": "dog",
+        "from": "In memory of her dog",
+        "alt": "A line drawing of a spaniel on a forearm, with the photo of the dog held beside it on a phone."
+      },
+      {
+        "id": "hands",
+        "from": "From a picture of her niece and herself",
+        "alt": "A small hand holding on to an adult’s finger, tattooed in fine line on a forearm."
+      },
+      {
+        "id": "lily",
+        "from": "Purity, love, joy, femininity, energy, grief",
+        "alt": "A lily on a long stem, tattooed in fine line."
+      }
+    ],
+    "small": [
+      {
+        "id": "matilda",
+        "from": "In memory of her childhood",
+        "alt": "Matilda carrying her books, tattooed beside an old copy of the Roald Dahl novel.",
+        "wide": true
+      },
+      {
+        "id": "riding",
+        "from": "Her and her dad, and his handwriting",
+        "alt": "A rider on a horse with her dad walking alongside, with a line of his handwriting underneath."
+      },
+      {
+        "id": "teddy",
+        "from": "From her teddy bear",
+        "alt": "A teddy bear tattooed in loose line on a forearm."
+      },
+      {
+        "id": "cat",
+        "from": "In memory of her cat",
+        "alt": "A tabby cat and a rose tattooed on a forearm."
+      },
+      {
+        "id": "amour",
+        "from": "Amour, in red ink",
+        "alt": "“Amour” tattooed in red script across the inside of a wrist."
+      }
+    ]
+  },
+  "sketches": [
+    [
+      "david-bowie",
+      "David Bowie"
+    ],
+    [
+      "amy-winehouse",
+      "Amy Winehouse"
+    ],
+    [
+      "freddie-mercury",
+      "Freddie Mercury"
+    ],
+    [
+      "frida-kahlo",
+      "Frida Kahlo"
+    ],
+    [
+      "jimi-hendrix",
+      "Jimi Hendrix"
+    ],
+    [
+      "marilyn-monroe",
+      "Marilyn Monroe"
+    ],
+    [
+      "biggie",
+      "Biggie"
+    ],
+    [
+      "prince",
+      "Prince"
+    ],
+    [
+      "kurt-cobain",
+      "Kurt Cobain"
+    ],
+    [
+      "stevie-wonder",
+      "Stevie Wonder"
+    ],
+    [
+      "madonna",
+      "Madonna"
+    ],
+    [
+      "bob-marley",
+      "Bob Marley"
+    ],
+    [
+      "elton-john",
+      "Elton John"
+    ],
+    [
+      "tupac",
+      "Tupac"
+    ],
+    [
+      "ray-charles",
+      "Ray Charles"
+    ],
+    [
+      "elvis",
+      "Elvis"
+    ],
+    [
+      "john-lennon",
+      "John Lennon"
+    ],
+    [
+      "jean-michel-basquiat",
+      "Jean-Michel Basquiat"
+    ]
+  ]
+}

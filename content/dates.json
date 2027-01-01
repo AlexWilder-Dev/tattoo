@@ -1,0 +1,13 @@
+{
+  "waitingList": "The 2027 waiting list is open for the UK, France, Belgium and the DR Congo.",
+  "stops": [
+    { "place": "London", "from": "2027-01-05", "to": "2027-01-15", "when": "5 to 15 January", "status": "full" },
+    { "place": "Freetown", "country": "Sierra Leone", "from": "2027-01-18", "to": "2027-02-12", "when": "18 January to 12 February", "status": "open" },
+    { "place": "Abidjan", "country": "Ivory Coast", "from": "2027-02-15", "when": "From 15 February", "status": "dated" },
+    { "place": "Australia", "from": "2027-02-15", "when": "From February", "status": "soon" },
+    { "place": "San Diego", "country": "California", "from": "2027-05-01", "when": "May", "status": "soon" },
+    { "place": "Ibiza", "country": "Spain", "from": "2027-06-01", "when": "From June", "status": "soon" },
+    { "place": "France", "country": "Paris, Nantes, Bordeaux, Toulon, Nice", "when": "2027", "status": "soon" },
+    { "place": "Belgium", "when": "To be announced", "status": "soon" }
+  ]
+}
