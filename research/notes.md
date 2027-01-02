@@ -36,14 +36,14 @@ Everything here was checked on 1 January 2027. "Confirmed" means Terrie says it 
 | Life story, "It's not just my design; it's theirs, too." | CanvasRebel interview | Ask |
 | Sketches at A3 or on a bag, price by email | Shop page | Yes |
 | "Guide me. I draw." | From "You guide me, I draw" on the My Approach page, shortened | Confirmed |
-| Section headings, "drawn with you", "My tattoo is for" | Ours, for the pitch | Ask |
-| Terrie's own tattoos: lips and bolt, Gaga, "A head full of dreams" | **Read by eye** from the portrait on their site | Ask |
+| "Your tattoo, your story, your design" | Home page | Yes |
+| The other headings, "My tattoo is for" | Ours, for the pitch | Ask |
 | Names of the people in the sketches | **Identified by eye** | Ask |
 | Prices, studio address | **None shown.** Neither is published | Needed |
 
 Not read: Tattoodo refused automated visits, and the Get Inspired and FAQ pages would not load. Search results mention other London studios and a 5.0 rating from 20 reviews. None of that was confirmed, so none of it is used.
 
-Left out: the Marilyn Manson and Michael Jackson sketches, and two handwriting pieces whose photographs were too soft to trace.
+Left out: the Marilyn Manson and Michael Jackson sketches, and four tattoos from their home page, to keep ours short: the birth flowers, the siblings' years, "All my love" and "Keep being you".
 
 ## Photographs
 
@@ -51,13 +51,11 @@ All from Terrie's own site, saved in `photos/` with location and camera data rem
 
 ## Design reasoning
 
-- **Why it was started again.** The first versions kept Terrie's own page order and headings and improved how they looked. They were a better version of a site Terrie made. This one starts from who Terrie is.
-- **Say what Terrie does.** The second version was called "Love Hurts" and ran the music idea through every heading: Side A, guest list, tour, merch. It was fun and it explained the wrong thing. The poster look stayed, and the words went back to what a visitor needs: handwriting, pictures, how it works, where, book.
-- **The look still comes from Terrie.** A lips-and-lightning logo, sketches of Bowie, Amy, Hendrix and Freddie, and Gaga and a Coldplay album title on Terrie's own arms. That is why it is a screen-printed poster and not a quiet white gallery.
-- **Loud outside, soft inside.** The work is love letters in tiny handwriting. Setting it quietly makes it look like every other fine line artist. Put inside a loud poster, the softness is the surprise.
-- **The print.** Made from Terrie's portrait as two flat inks, the way a gig poster is pulled. Nothing about face or body is changed. Skin is printed in Terrie's own tone, not paper white. The red tattoos are gaps that let the red paper through.
-- **The handwriting is the real ink.** It is lifted out of each photograph and uncovered along a traced path, so the photograph lands exactly underneath. Four pieces are traced by hand. The automatic trace had dropped the last letters of "Pookie", half a "b" and a full stop, and these are families' own words, so every letter matters.
-- **Type.** Londrina Solid is cut like paper and matches the capitals on Terrie's arm. No script font: real handwriting is the only handwriting here.
+- **Calm, because it is a business.** The version before this was a loud poster where each tattoo drew itself as you scrolled. It was 30 screens long, booking came at the 24th, and if you stopped scrolling halfway it looked broken. All of that is gone. Work first, then how it works, who Terrie is, and dates beside the booking form.
+- **Closer to Terrie's own theme.** Their site is a cream page with a dark bar, a gentle voice, and straight into photographs. That suits the work, so it stays. What was weak was a first screen with no tattoo and no face on it, a grid of 22 small pictures all the same size, and dates you had to go looking for.
+- **One bold thing.** Terrie's portrait, printed in two flat inks on red. Nothing about face or body is changed. Skin is printed in Terrie's own tone. The red tattoos and lips are gaps that let the red paper through. It is the part people will remember, so nothing else competes with it.
+- **Photographs with the source in them go first and go big**: the arm above Grandma's note, the dog beside the phone. They explain the whole idea without a word.
+- **Type.** A soft, worn serif for headings. Cut-paper capitals only where something needs to stand out: the name, the buttons, the small headings. No script font: real handwriting is the only handwriting here.
 - **Booking starts with a person.** "My tattoo is for..." is the first thing Terrie needs to know and the easiest to answer. The rest asks for what the current form asks for. One thing the current form does that this does not: it takes picture uploads. Here the visitor attaches them to the email, and the page says so.
 - **Photographs.** They come from many phones, so strong colour casts are eased towards each other. Nobody's skin is made lighter or darker, and the tattoos are not retouched.
 

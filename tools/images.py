@@ -2,7 +2,7 @@
 
     pip install pillow numpy scipy opencv-python-headless
     python3 tools/images.py              everything
-    python3 tools/images.py horse arm    just these
+    python3 tools/images.py horse cat    just these
 
 Photographs are cropped, resized and given one light: colour casts from different phones are
 eased towards each other. How light or dark anyone is stays as it was. Small originals are
@@ -19,15 +19,28 @@ from scipy import ndimage as nd
 root = Path(__file__).resolve().parent.parent
 src, out = root / 'research/photos', root / 'public/img'
 WIDTHS = (480, 960, 1600)
-FILL = {'horse', 'pook', 'loveyou', 'champagne'}                # these fill the whole screen
+FILL = {'horse', 'pook', 'loveyou', 'champagne'}                # also made larger, for the close-up
 
 # name: (photograph, crop as x, y, width, height in fractions)
 PHOTOS = {
+    'champagne': ('champagne', (0, 0, 1, 1)),
+    'fondest': ('fondest', (0, 0, 1, 0.9474)),
+    'seeyou': ('seeyou', (0, 0.02, 0.76, 0.72)),
+    'loveyou': ('loveyou', (0.1, 0.2, 0.75, 0.5)),
+    'thankyou': ('thankyou', (0, 0.2, 1, 0.75)),
+    'pook': ('pook', (0, 0.2, 1, 0.62)),
+    'fun': ('fun', (0.25, 0.3, 0.75, 0.5)),
+    'moon': ('moon', (0.15, 0.28, 0.75, 0.56)),
+    'hug': ('hug', (0.12, 0.08, 0.88, 0.9)),
+    'hands': ('hands', (0, 0.25, 0.9, 0.45)),
+    'horse': ('horse', (0, 0.19, 0.88, 0.44)),
+    'lily': ('lily', (0.2, 0.12, 0.7, 0.72)),
+    'dog': ('dog', (0.15, 0.38, 0.7, 0.52)),
+    'mum': ('mum', (0.2, 0.2, 0.75, 0.62)),
     'cat': ('cat', (.1, .12, .8, .72)),
     'teddy': ('teddy', (.1, .25, .8, .62)),
     'matilda': ('matilda', (0, .14, 1, .64)),
     'riding': ('riding', (.16, .16, .8, .66)),
-    'arm': ('terrie', (.25, .485, .67, .375)),
     'amour': ('amour', (0, .25, 1, .6)),
     'alexandra-burke': ('alexandra-burke', (0, 0, 1, 1)),
     'connor-ball': ('connor-ball', (0, 0, 1, .92)),
@@ -35,7 +48,7 @@ PHOTOS = {
     'podcast': ('podcast', (0, 0, 1, .86)),
     'bags': ('bags', (0, 0, 1, 1)),
 }
-TATTOOS = {p['id'] for p in json.loads((root / 'content/pieces.json').read_text())} | {'cat', 'teddy', 'matilda', 'riding', 'amour'}
+TATTOOS = {t['id'] for t in json.loads((root / 'content/work.json').read_text())['tattoos']}
 # who is on each sheet, left to right and top to bottom; None is left out
 SHEETS = {
     'sketches-1': [None, 'kurt-cobain', 'stevie-wonder', 'ray-charles'],
@@ -143,11 +156,7 @@ def lips():
 if __name__ == '__main__':
     only = set(sys.argv[1:])
     made = root / 'content/images.json'
-    if not only:
-        for f in out.glob('*.*'):
-            if not f.name.startswith(('ink-', 'paper', 'wash')): f.unlink()
-    jobs = [(p['id'], p['photo'][:-4], p['crop']) for p in json.loads((root / 'content/pieces.json').read_text())]
-    jobs += [(n, f, c) for n, (f, c) in PHOTOS.items()]
+    jobs = [(n, f, c) for n, (f, c) in PHOTOS.items()]
     sizes = json.loads(made.read_text()) if only else {}
     with ProcessPoolExecutor() as ex:
         sketches = [] if only else ex.map(sheet, SHEETS.items())

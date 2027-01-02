@@ -9,11 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const root = new URL('../public/', import.meta.url)
 const json = (f) => JSON.parse(readFileSync(new URL(`../content/${f}.json`, import.meta.url)))
 const uri = (f, type = 'image/webp') => `data:${type};base64,${readFileSync(new URL(f, root)).toString('base64')}`
-const lips = json('lips'), letters = json('letters')
-const big = (text, style) => {
-  const wide = [...text].reduce((n, c) => n + letters.wide[c], 0)
-  return `<svg class="big" style="${style}" viewBox="2 -26 ${wide - 4} ${letters.cap + 52}" preserveAspectRatio="none"><text y="${letters.cap}" textLength="${wide}">${text}</text></svg>`
-}
+const lips = json('lips')
 
 const [x, y, w, h] = lips.viewBox.split(' ').map(Number)
 const side = w * 1.08
@@ -25,8 +21,8 @@ writeFileSync(new URL('favicon.svg', root), icon)
 const browser = await chromium.launch()
 const shot = async (width, height, html, file, opts = {}) => {
   const page = await browser.newPage({ viewport: { width, height } })
-  await page.setContent(`<style>@font-face { font-family: Cut; src: url(${uri('fonts/Londrina-900.woff2', 'font/woff2')}) } * { margin: 0; box-sizing: border-box } svg { display: block } body { width: ${width}px; height: ${height}px; overflow: hidden; position: relative }</style>${html}`)
-  await page.evaluate(() => Promise.all([document.fonts.load('40px Cut'), ...[...document.images].map((i) => i.decode())]))
+  await page.setContent(`<style>@font-face { font-family: Cut; src: url(${uri('fonts/Londrina-900.woff2', 'font/woff2')}) } @font-face { font-family: Worn; src: url(${uri('fonts/Averia-400.woff2', 'font/woff2')}) } * { margin: 0; box-sizing: border-box } svg { display: block } body { width: ${width}px; height: ${height}px; overflow: hidden; position: relative }</style>${html}`)
+  await page.evaluate(() => Promise.all([document.fonts.load('40px Cut'), document.fonts.load('40px Worn'), ...[...document.images].map((i) => i.decode())]))
   await page.waitForTimeout(200)
   await page.screenshot({ path: new URL(file, root).pathname, ...opts })
   await page.close()
@@ -34,14 +30,17 @@ const shot = async (width, height, html, file, opts = {}) => {
 }
 await Promise.all([
   shot(1200, 630, `<style>
-    body { background: url(${uri('img/press.webp')}) 0 0/320px #b80c35 }
-    .big { position: absolute; left: 36px; width: 668px; height: 196px; fill: #f7f1e8; font: 400 1000px Cut; mask: url(${uri('img/wear.webp')}) 0 0/460px }
-    img { position: absolute; left: 682px; top: 34px; width: 500px }
-    p { position: absolute; left: 36px; top: 478px; font: 400 54px/1.04 Cut; text-transform: uppercase; color: #f7f1e8 }
+    body { background: url(${uri('img/press.webp')}) 0 0/320px #f7f1e8; color: #15110f }
+    h1 { position: absolute; left: 64px; top: 74px; font: 400 136px/.98 Worn; letter-spacing: -.015em }
+    p { position: absolute; left: 68px; top: 372px; font: 400 37px/1.32 Worn }
+    b { position: absolute; left: 68px; bottom: 56px; font: 400 40px/1 Cut; text-transform: uppercase; color: #b80c35 }
+    div { position: absolute; right: 0; top: 0; width: 470px; height: 630px; background: url(${uri('img/press.webp')}) 0 0/320px #b80c35; overflow: hidden }
+    img { position: absolute; left: 6px; top: 34px; width: 458px }
   </style>
-  ${big('GUIDE ME.', 'top:34px')}${big('I DRAW.', 'top:246px')}
-  <img src="${uri('img/print-skin-900.webp')}"><img src="${uri('img/print-black-900.webp')}">
-  <p>Handwriting and fine<br>line tattoos, London</p>`, 'og.jpg', { type: 'jpeg', quality: 86 }),
+  <h1>Guide me.<br>I draw.</h1>
+  <p>Handwriting and fine line tattoos,<br>drawn with you. London.</p>
+  <b>Terrie Titouu Tattoo</b>
+  <div><img src="${uri('img/print-skin-900.webp')}"><img src="${uri('img/print-black-900.webp')}"></div>`, 'og.jpg', { type: 'jpeg', quality: 86 }),
   shot(180, 180, `<div style="width:180px;background:#b80c35">${tile}</div>`, 'apple-touch-icon.png'),
   shot(32, 32, `<div style="width:32px">${icon}</div>`, 'favicon-32.png', { omitBackground: true }),
 ])
