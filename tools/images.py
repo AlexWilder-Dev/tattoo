@@ -2,7 +2,7 @@
 
     pip install pillow numpy scipy opencv-python-headless
     python3 tools/images.py              everything
-    python3 tools/images.py horse terrie just these
+    python3 tools/images.py horse arm    just these
 
 Photographs are cropped, resized and given one light: colour casts from different phones are
 eased towards each other. How light or dark anyone is stays as it was. Small originals are
@@ -19,6 +19,7 @@ from scipy import ndimage as nd
 root = Path(__file__).resolve().parent.parent
 src, out = root / 'research/photos', root / 'public/img'
 WIDTHS = (480, 960, 1600)
+FILL = {'horse', 'pook', 'loveyou', 'champagne'}                # these fill the whole screen
 
 # name: (photograph, crop as x, y, width, height in fractions)
 PHOTOS = {
@@ -26,7 +27,7 @@ PHOTOS = {
     'teddy': ('teddy', (.1, .25, .8, .62)),
     'matilda': ('matilda', (0, .14, 1, .64)),
     'riding': ('riding', (.16, .16, .8, .66)),
-    'terrie': ('terrie', (0, .0, 1, .93)),
+    'arm': ('terrie', (.25, .485, .67, .375)),
     'amour': ('amour', (0, .25, 1, .6)),
     'alexandra-burke': ('alexandra-burke', (0, 0, 1, 1)),
     'connor-ball': ('connor-ball', (0, 0, 1, .92)),
@@ -72,7 +73,7 @@ def photo(job):
     im = light(im, skin=name in TATTOOS)
     if im.width < 1000 and name in TATTOOS | {'bags'}: im = enlarge(im)
     made = []
-    for width in WIDTHS:
+    for width in WIDTHS + ((2200,) if name in FILL else ()):
         last = width >= im.width
         q = im if last else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
         q.save(out / f'{name}-{q.width}.avif', quality=52, speed=7)

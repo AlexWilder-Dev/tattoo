@@ -20,8 +20,8 @@ from PIL import Image
 
 cv2.setNumThreads(1)
 root = Path(__file__).resolve().parent.parent
-BOLD = {'thankyou', 'pook'}   # dark enough in the photograph to need no help from the trace
-WIDE = {'champagne': 2600}   # how many pixels across the whole photograph; the first screen shows its line enlarged
+FINE = {'hands': .62}          # where the photograph is soft, and the line looks heavier than it is
+WIDE = {'champagne': 2600, 'pook': 2481, 'loveyou': 2400}   # how many pixels across the whole photograph; the first screen shows its line enlarged
 
 
 def points(d, n=14):
@@ -88,13 +88,13 @@ def lift(job):
     alpha = alpha * alpha * (3 - 2 * alpha) * near
     # a hairline keeps a faint stroke whole, but only where the photograph shows some ink as well
     hair = np.zeros(size[::-1], np.uint8)
-    for d in [] if piece['id'] in BOLD else trace['strokes']:
+    for d in trace['strokes']:
         cv2.polylines(hair, [np.round(np.array(points(d)) * k * 16).astype(np.int32)], False, 255, max(2, round(line * .5)), cv2.LINE_AA, 4)
     seen = cv2.GaussianBlur(np.clip(ink, 0, 1), (0, 0), line * .3)
     sure = cv2.GaussianBlur((np.clip((seen - .36) / .1, 0, 1) * (hair > 90)).astype(np.float32), (0, 0), line * .9) / np.clip(cv2.GaussianBlur((hair > 90).astype(np.float32), (0, 0), line * .9), 1e-4, None)
     alpha = np.maximum(alpha, hair.astype(np.float32) / 255 * .96 * np.clip((sure - .35) / .2, 0, 1))
     # skin makes the edge of a line look frayed: smooth it, and bring it back to the width the eye sees
-    alpha = np.clip((cv2.GaussianBlur(alpha, (0, 0), line * .24) - .4) / .3, 0, 1)
+    alpha = np.clip((cv2.GaussianBlur(alpha, (0, 0), line * .24) - FINE.get(piece['id'], .4)) / .3, 0, 1)
     alpha = cv2.GaussianBlur(alpha, (0, 0), 1)
     # pores and hairs are smaller than anything a needle draws
     n, label, stats, _ = cv2.connectedComponentsWithStats((alpha > .3).astype(np.uint8), connectivity=8)

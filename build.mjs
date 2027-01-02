@@ -19,14 +19,16 @@ const work = json('content/work.json')
 const images = json('content/images.json')
 const traces = json('content/traces.json')
 const lips = json('content/lips.json')
+const prints = json('content/prints.json')
+const letters = json('content/letters.json')
 
 // Stop here rather than publish a page with a hole in it
-const drawn = [...work.words.flat(), work.pictures.stage, ...work.pictures.rows.flat()]
-const shown = [...drawn, ...work.pictures.small]
-for (const p of shown) {
+const drawn = [...work.scenes, work.picture, { id: 'hands' }]
+for (const p of [...work.scenes, work.picture, ...work.tracks, ...work.wall]) {
   if (!images[p.id]) throw new Error(`${p.id}: no image. Run python3 tools/images.py`)
-  if (!p.alt || !p.from) throw new Error(`${p.id}: needs alt and from in content/work.json`)
+  if (!p.alt || !(p.from || p.words)) throw new Error(`${p.id}: needs alt, and who it is from, in content/work.json`)
 }
+for (const t of work.tracks) if (!prints[`hit-${t.id}`]) throw new Error(`${t.id}: run python3 tools/poster.py`)
 for (const [id] of work.sketches) if (!existsSync(at(`public/img/${id}.webp`))) throw new Error(`${id}: no sketch image`)
 for (const s of dates.stops) {
   if (!['full', 'open', 'dated', 'soon'].includes(s.status)) throw new Error(`${s.place}: unknown status "${s.status}"`)
@@ -37,13 +39,12 @@ for (const p of drawn) if (!traces[p.id]) throw new Error(`${p.id}: not traced y
 
 const css = hand() + read('src/site.css')
 const js = read('src/site.js')
-const { champagne, ...rest } = traces
 const lifted = json('content/ink.json')
 const line = (id, t) => {
   if (lifted[id]?.long.length !== t.strokes.length) throw new Error(`${id}: run python3 tools/ink.py ${id}`)
-  return [t.h, t.line, t.strokes, lifted[id].long, lifted[id].box]
+  return [t.h, t.line, t.strokes, lifted[id].long, lifted[id].box, ...(prints[`hit-${id}`] ? [prints[`hit-${id}`].level] : [])]
 }
-const ink = JSON.stringify(Object.fromEntries(Object.entries(rest).map(([k, t]) => [k, line(k, t)])))
+const ink = JSON.stringify(Object.fromEntries(drawn.map(({ id }) => [id, line(id, traces[id])])))
 const demo = new URL(url).hostname.endsWith('github.io')
 
 rmSync(at('dist'), { recursive: true, force: true })
@@ -52,6 +53,6 @@ cpSync(at('public'), at('dist'), { recursive: true })
 writeFileSync(at('dist/site.css'), css)
 writeFileSync(at('dist/site.js'), js)
 writeFileSync(at('dist/ink.json'), ink)
-writeFileSync(at('dist/index.html'), page({ site, dates, work, images, champagne: line('champagne', champagne), boxes: Object.fromEntries(Object.entries(lifted).map(([k, t]) => [k, t.box])), lips, url, demo, v: { css: stamp(css), js: stamp(js), ink: stamp(ink) } }))
+writeFileSync(at('dist/index.html'), page({ site, dates, work, images, prints, letters, lips, url, demo, v: { css: stamp(css), js: stamp(js), ink: stamp(ink) } }))
 writeFileSync(at('dist/robots.txt'), 'User-agent: *\nAllow: /\n')
 console.log(`Built dist/ for ${url}`)

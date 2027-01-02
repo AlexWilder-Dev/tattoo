@@ -35,6 +35,9 @@ Everything here was checked on 1 January 2027. "Confirmed" means Terrie says it 
 | "Nearly Weds" podcast | The show's name is on the photograph | Yes |
 | Life story, "It's not just my design; it's theirs, too." | CanvasRebel interview | Ask |
 | Sketches at A3 or on a bag, price by email | Shop page | Yes |
+| "Love hurts, but my clients say I'm one of the softest" | "One of the softest" is from the My Approach page. "Love hurts" is ours | Ask |
+| "The Love Hurts tour", "My own greatest hits", "On the guest list" | Ours, for the pitch | Ask |
+| Terrie's own tattoos: lips and bolt, Gaga, "A head full of dreams" | **Read by eye** from the portrait on their site | Ask |
 | Names of the people in the sketches | **Identified by eye** | Ask |
 | Prices, studio address | **None shown.** Neither is published | Needed |
 
@@ -48,14 +51,17 @@ All from Terrie's own site, saved in `photos/` with location and camera data rem
 
 ## Design reasoning
 
-- **Paper, ink, skin.** That is the job: a note, a needle, an arm. So the page does it in that order, and holds still while it happens: blank sheet, finished drawing, then the photograph. The line is the tattoo's own ink, lifted out of the photograph and uncovered along a traced path, so the photograph lands exactly underneath. An earlier version drew the traced path itself: one thickness, round ends, and it looked like a marker pen beside Terrie's line.
-- **Type.** The first version was set in a typewriter face, after Terrie's poster and bags, and felt like a computer. IM Fell is a family of book types from the 1600s, cut by hand and printed slightly worn. DW Pica is used for text, the size it was made for. At headline size it turns lumpy, so headings use Double Pica from the same family, which was cut larger and has a finer line. The Fell figure 1 reads as a capital I, no good for tour dates, so figures come from Averia Serif Libre. No script font: real handwriting is the only handwriting here.
-- **Material.** Terrie's work is careful and warm, so the page is made of things from a drawing table: cotton paper, black ink, watercolour. An earlier version had the right idea but the making was poor: faint sheets, identical wobbly edges, a drawn line of one thickness. A second attempt took the handmade parts out altogether and lost the character with them. This one keeps them and makes each properly. Each drawing has a sheet to itself with its caption in the margin, and the other photographs are printed straight onto the page. Only the paper under a picture is turned, because turning the picture too made scrolling heavy. The photographs come from many phones, so strong colour casts are eased towards each other. Nobody's skin is made lighter or darker, and the tattoos are not retouched. Small originals are enlarged with a little grain.
-- **Colour.** Off-white paper and black ink. The red `#b30a33` is from the lips-and-bolt mark on the poster.
-- **A letter, not a form.** Terrie tattoos people's letters, so booking is writing one. It asks for what the current form asks for, plus the story. One thing the current form does that this does not: it takes picture uploads. Here the visitor attaches them to the email, and the page says so.
+- **Why it was started again.** The first versions kept Terrie's own page order and headings and improved how they looked. They were a better version of a site Terrie made. This one starts from who Terrie is.
+- **The thread is music.** It was in the material all along: a logo like a band's, sketches of Bowie, Amy, Hendrix and Freddie, The Vamps and Alexandra Burke as clients, a "tour", and Gaga and a Coldplay album title on Terrie's own arms.
+- **Loud outside, soft inside.** The work is love letters in tiny handwriting. Setting it quietly makes it look like every other fine line artist. Put inside a loud poster, the softness is the surprise. That is also Terrie's own line: tattoos hurt, and clients say this hand is one of the softest.
+- **The print.** Made from Terrie's portrait as two flat inks, the way a gig poster is pulled. Nothing about face or body is changed. Skin is printed in Terrie's own tone, not paper white. The red tattoos are gaps that let the red paper through.
+- **The handwriting is the real ink.** It is lifted out of each photograph and uncovered along a traced path, so the photograph lands exactly underneath. Four pieces are traced by hand. The automatic trace had dropped the last letters of "Pookie", half a "b" and a full stop, and these are families' own words, so every letter matters.
+- **Type.** Londrina Solid is cut like paper and matches the capitals on Terrie's arm. No script font: real handwriting is the only handwriting here.
+- **Booking is a dedication.** "This one's for" is how a singer introduces a song, and it is the first thing Terrie needs to know. The rest asks for what the current form asks for. One thing the current form does that this does not: it takes picture uploads. Here the visitor attaches them to the email, and the page says so.
+- **Photographs.** They come from many phones, so strong colour casts are eased towards each other. Nobody's skin is made lighter or darker, and the tattoos are not retouched.
 
 ## What Terrie most wants from this
 
 1. Requests that arrive with a story, a place and a size, so the first reply can be a date.
 2. People abroad seeing that Terrie is coming to them.
-3. The handwriting seen large, first, by anyone who follows the link from Instagram.
+3. People remembering Terrie. There are many fine line artists in London and one Terrie.

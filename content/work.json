@@ -1,186 +1,37 @@
 {
-  "words": [
-    [
-      {
-        "id": "fondest",
-        "says": "Fondest love,",
-        "from": "Her grandma’s handwriting",
-        "alt": "“Fondest love,” tattooed above the elbow, copied from the birthday card from her grandma that lies open beside the arm."
-      },
-      {
-        "id": "thankyou",
-        "says": "Thank you. x",
-        "from": "Her mum’s handwriting",
-        "alt": "“Thank you. x” tattooed on the arm, beside the card it came from, which is decorated with pressed flowers."
-      }
-    ],
-    [
-      {
-        "id": "loveyou",
-        "says": "Love you xx",
-        "from": "Her husband’s handwriting",
-        "alt": "“Love you xx” tattooed on the forearm, next to the scrap of paper her husband wrote it on."
-      },
-      {
-        "id": "pook",
-        "says": "My special Pook, love you xxxx",
-        "from": "Her dad’s handwriting",
-        "alt": "“My special Pook, love you xxxx” in capitals on the forearm, beside the birthday card from Dada."
-      }
-    ],
-    [
-      {
-        "id": "moon",
-        "says": "To the moon and back",
-        "from": "Her mum’s handwriting",
-        "alt": "“To the moon and back” running down a freckled upper arm."
-      },
-      {
-        "id": "fun",
-        "says": "fun, love and adventure x",
-        "from": "From a card, a loved one",
-        "alt": "“fun, love and adventure x” tattooed in tiny handwriting along the ribs."
-      }
-    ]
+  "scenes": [
+    { "id": "champagne", "field": "skin", "show": 0.46, "words": "her grandma", "alt": "“The champagne is on me.” tattooed along a forearm. Under the arm is the note it was copied from, signed “Love from Grandma”." },
+    { "id": "loveyou", "field": "red", "show": 0.62, "words": "her husband", "alt": "“Love you xx” tattooed on the forearm, next to the scrap of paper her husband wrote it on." },
+    { "id": "pook", "field": "bone", "show": 0.55, "words": "her dad", "alt": "“My special Pookie, love you xxxx” in capitals on the forearm, beside the card from her dad." }
   ],
-  "pictures": {
-    "stage": {
-      "id": "hug",
-      "from": "From a picture of her and her grandmother",
-      "alt": "A fine line tattoo of a young woman and her grandmother, cheek to cheek, the older woman’s hand resting on her arm."
-    },
-    "rows": [
-      [
-        {
-          "id": "horse",
-          "from": "In memory of her horse",
-          "alt": "A line drawing of a horse’s head on a forearm, next to the phone photo it was drawn from."
-        },
-        {
-          "id": "dog",
-          "from": "In memory of her dog",
-          "alt": "A line drawing of a spaniel on a forearm, with the photo of the dog held beside it on a phone."
-        }
-      ],
-      [
-        {
-          "id": "mum",
-          "from": "Her mum, and her mum’s favourite flower",
-          "alt": "A tattoo of a woman’s face, her eyes and hair made of peonies."
-        },
-        {
-          "id": "hands",
-          "from": "From a picture of her niece and herself",
-          "alt": "A small hand holding on to an adult’s finger, tattooed in fine line on a forearm."
-        },
-        {
-          "id": "lily",
-          "from": "Purity, love, joy, femininity, energy, grief",
-          "alt": "A lily on a long stem, tattooed in fine line."
-        }
-      ]
-    ],
-    "small": [
-      {
-        "id": "matilda",
-        "from": "In memory of her childhood",
-        "alt": "Matilda carrying her books, tattooed beside an old copy of the Roald Dahl novel.",
-        "wide": true
-      },
-      {
-        "id": "riding",
-        "from": "Her and her dad, and his handwriting",
-        "alt": "A rider on a horse with her dad walking alongside, with a line of his handwriting underneath."
-      },
-      {
-        "id": "teddy",
-        "from": "From her teddy bear",
-        "alt": "A teddy bear tattooed in loose line on a forearm."
-      },
-      {
-        "id": "cat",
-        "from": "In memory of her cat",
-        "alt": "A tabby cat and a rose tattooed on a forearm."
-      },
-      {
-        "id": "amour",
-        "from": "Amour, in red ink",
-        "alt": "“Amour” tattooed in red script across the inside of a wrist."
-      }
-    ]
-  },
+  "tracks": [
+    { "id": "champagne", "says": "The champagne is on me.", "words": "her grandma", "size": 1.05, "alt": "“The champagne is on me.” tattooed along a forearm, above the note it was copied from, signed “Love from Grandma”." },
+    { "id": "fondest", "says": "Fondest love,", "words": "her grandma", "size": 0.8, "alt": "“Fondest love,” tattooed above the elbow, copied from the birthday card from her grandma that lies open beside the arm." },
+    { "id": "thankyou", "says": "Thank you. x", "words": "her mum", "size": 0.56, "alt": "“Thank you. x” tattooed on the arm, beside the card it came from, which is decorated with pressed flowers." },
+    { "id": "loveyou", "says": "Love you xx", "words": "her husband", "size": 0.66, "alt": "“Love you xx” tattooed on the forearm, next to the scrap of paper her husband wrote it on." },
+    { "id": "pook", "says": "My special Pookie, love you xxxx", "words": "her dad", "size": 0.62, "alt": "“My special Pookie, love you xxxx” in capitals on the forearm, beside the card from her dad." },
+    { "id": "moon", "says": "To the moon and back.", "words": "her mum", "size": 1, "alt": "“To the moon and back.” running down a freckled upper arm." },
+    { "id": "fun", "says": "fun, love and adventure x", "words": "a loved one", "size": 1.05, "alt": "“fun, love and adventure x” tattooed in tiny handwriting along the ribs." },
+    { "id": "seeyou", "says": "See you soon.", "words": "her dad", "size": 0.74, "alt": "“See you soon.” tattooed on a forearm, with the postcard from her dad that it was copied from held above it." }
+  ],
+  "picture": { "id": "horse", "field": "bone", "show": 0.46, "words": "In memory of her horse", "alt": "A line drawing of a horse’s head on a forearm, next to the phone photo it was drawn from." },
+  "wall": [
+    { "id": "hug", "from": "Her and her grandmother", "alt": "A fine line tattoo of a young woman and her grandmother, cheek to cheek, the older woman’s hand resting on her arm." },
+    { "id": "matilda", "from": "In memory of her childhood", "alt": "Matilda carrying her books, tattooed beside an old copy of the Roald Dahl novel." },
+    { "id": "dog", "from": "In memory of her dog", "alt": "A line drawing of a spaniel on a forearm, with the photo of the dog held beside it on a phone." },
+    { "id": "mum", "from": "Her mum, and her mum’s favourite flower", "alt": "A tattoo of a woman’s face, her eyes and hair made of peonies." },
+    { "id": "hands", "from": "Her niece and herself", "alt": "A small hand holding on to an adult’s finger, tattooed in fine line on a forearm." },
+    { "id": "teddy", "from": "Her teddy bear", "alt": "A teddy bear tattooed in loose line on a forearm." },
+    { "id": "amour", "from": "Amour, in red ink", "alt": "“Amour” tattooed in red script across the inside of a wrist." },
+    { "id": "lily", "from": "Purity, love, joy, femininity, energy, grief", "alt": "A lily on a long stem, tattooed in fine line." },
+    { "id": "riding", "from": "Her and her dad, and his handwriting", "alt": "A rider on a horse with her dad walking alongside, with a line of his handwriting underneath." },
+    { "id": "cat", "from": "In memory of her cat", "alt": "A tabby cat and a rose tattooed on a forearm." }
+  ],
   "sketches": [
-    [
-      "david-bowie",
-      "David Bowie"
-    ],
-    [
-      "amy-winehouse",
-      "Amy Winehouse"
-    ],
-    [
-      "freddie-mercury",
-      "Freddie Mercury"
-    ],
-    [
-      "frida-kahlo",
-      "Frida Kahlo"
-    ],
-    [
-      "jimi-hendrix",
-      "Jimi Hendrix"
-    ],
-    [
-      "marilyn-monroe",
-      "Marilyn Monroe"
-    ],
-    [
-      "biggie",
-      "Biggie"
-    ],
-    [
-      "prince",
-      "Prince"
-    ],
-    [
-      "kurt-cobain",
-      "Kurt Cobain"
-    ],
-    [
-      "stevie-wonder",
-      "Stevie Wonder"
-    ],
-    [
-      "madonna",
-      "Madonna"
-    ],
-    [
-      "bob-marley",
-      "Bob Marley"
-    ],
-    [
-      "elton-john",
-      "Elton John"
-    ],
-    [
-      "tupac",
-      "Tupac"
-    ],
-    [
-      "ray-charles",
-      "Ray Charles"
-    ],
-    [
-      "elvis",
-      "Elvis"
-    ],
-    [
-      "john-lennon",
-      "John Lennon"
-    ],
-    [
-      "jean-michel-basquiat",
-      "Jean-Michel Basquiat"
-    ]
+    ["david-bowie", "David Bowie"], ["amy-winehouse", "Amy Winehouse"], ["jimi-hendrix", "Jimi Hendrix"], ["frida-kahlo", "Frida Kahlo"],
+    ["freddie-mercury", "Freddie Mercury"], ["prince", "Prince"], ["biggie", "Biggie"], ["marilyn-monroe", "Marilyn Monroe"],
+    ["bob-marley", "Bob Marley"], ["elton-john", "Elton John"], ["kurt-cobain", "Kurt Cobain"], ["madonna", "Madonna"],
+    ["stevie-wonder", "Stevie Wonder"], ["tupac", "Tupac"], ["john-lennon", "John Lennon"], ["elvis", "Elvis"],
+    ["ray-charles", "Ray Charles"], ["jean-michel-basquiat", "Jean-Michel Basquiat"]
   ]
 }

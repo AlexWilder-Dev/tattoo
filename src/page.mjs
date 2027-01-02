@@ -1,53 +1,62 @@
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export const STATUS = { full: 'Fully booked, waiting list open', open: 'Booking open', dated: 'Dates set', soon: 'Coming soon' }
-const ASK = { full: 'Join the list', open: 'Book', dated: 'Ask for a place', soon: 'Put my name down' }
+export const STATUS = { full: 'Fully booked', open: 'Booking open', dated: 'Dates set', soon: 'Coming soon' }
+const ASK = { full: 'Join the waiting list', open: 'Book a place', dated: 'Ask for a place', soon: 'Put my name down' }
 
-export const page = ({ site, dates, work, images, champagne, lips, boxes, url, demo, v }) => {
+export const page = ({ site, dates, work, images, prints, letters, lips, url, demo, v }) => {
   const title = 'Terrie Titouu Tattoo | Handwriting and fine line tattoos, London'
-  const description = 'Tattoo artist in London, and on the road. Bring a card, a note or a photo of someone you love, and we’ll draw your tattoo together. Handwriting and fine line, in vegan ink.'
+  const description = 'Tattoo artist in London, and on tour. Bring a card, a note or a photo of someone you love, and we’ll draw your tattoo together. Handwriting and fine line, in vegan ink.'
   const ogDescription = 'Bring a card, a note or a photo of someone you love, and we’ll draw your tattoo together.'
-  const ogAlt = '“The champagne is on me.” in a grandmother’s handwriting, written on paper and tattooed on an arm.'
+  const ogAlt = 'A red gig poster: Terrie Titouu printed in black ink, smiling, in front of the words Love hurts.'
 
+  // a line of poster letters, as wide as whatever it is put in. tall: how far the letters are stretched upwards
+  const width = (text) => [...text].reduce((n, c) => n + (letters.wide[c] ?? 480), 0)
+  const big = (text, tall = 1) => {
+    const wide = width(text)
+    return `<svg class="big" viewBox="2 -26 ${wide - 4} ${letters.cap + 52}" preserveAspectRatio="none" style="--r:${(wide / (letters.cap + 52) / tall).toFixed(3)}" aria-hidden="true" focusable="false"><text y="${letters.cap}" textLength="${wide}">${esc(text)}</text></svg>`
+  }
   const picture = (id, sizes, alt, extra = 'loading="lazy"') => {
     const i = images[id]
     const set = (ext) => i.widths.map((w) => `img/${id}-${w}.${ext} ${w}w`).join(', ')
     return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><img src="img/${id}-${i.widths.at(-1)}.webp" srcset="${set('webp')}" sizes="${sizes}" width="${i.w}" height="${i.h}" alt="${esc(alt)}" decoding="async" ${extra}></picture>`
   }
-  const ratio = (id) => +(images[id].w / images[id].h).toFixed(3)
-  const plate = (p, sizes) => `
-      <figure class="plate" data-ink="${p.id}" style="--r:${ratio(p.id)}"><div class="card sheet">
-        <div class="frame">${picture(p.id, sizes, p.alt)}</div>
-        <figcaption>${esc(p.from)}</figcaption>
-      </div></figure>`
-  const row = (set) => `
-  <div class="row" style="--sum:${+set.reduce((n, p) => n + ratio(p.id), 0).toFixed(3)};--n:${set.length}"><div class="set">${set.map((p) => plate(p, `(min-width: 800px) ${Math.round(92 / set.length)}vw, 100vw`)).join('')}
-  </div></div>`
-  // one of Terrie's line drawings, on the page for its own sake
-  const drawn = (id) => `<div class="drawn" data-drawn="${id}" style="--r:${+(boxes[id][2] / boxes[id][3]).toFixed(3)}" aria-hidden="true"><img src="img/ink-${id}.webp" alt="" loading="lazy" decoding="async"></div>`
+  const ratio = (id) => +(images[id].w / images[id].h).toFixed(4)
+  const full = (id) => `img/${id}-${images[id].widths.at(-1)}.webp`
   const mark = (cls = '') => `<svg class="mark ${cls}" viewBox="${lips.viewBox}" aria-hidden="true" focusable="false"><path class="lips" fill-rule="evenodd" d="${lips.lips}"/><path class="bolt" d="${lips.bolt}"/></svg>`
   const mail = (subject, body = '') => `mailto:${site.email}?subject=${encodeURIComponent(subject)}${body ? `&amp;body=${encodeURIComponent(body)}` : ''}`
 
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'TattooParlor',
-    name: site.name,
-    url,
-    image: `${url}og.jpg`,
-    email: site.email,
-    description: ogDescription,
-    address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' },
-    founder: { '@type': 'Person', name: 'Terrie Karam' },
-    sameAs: [site.instagram],
-  }
+  // one tattoo on the whole screen: drawn huge, then the view pulls back to the arm it is on
+  const scene = (s, first, second) => `
+  <figure class="scene ${s.field}" data-ink="${s.id}" data-show="${s.show}" style="--r:${ratio(s.id)};--y:${s.show}">
+    <div class="hold">
+      <div class="cam">${picture(s.id, `max(100vw, ${Math.round(ratio(s.id) * 100)}vh)`, s.alt)}</div>
+      <figcaption><span class="slip">${first}</span> <span class="slip two">${second}</span></figcaption>
+    </div>
+  </figure>`
+
+  const track = (t, i) => `
+    <li><a href="${full(t.id)}" data-open="${t.id}" data-credit="Words by ${esc(t.words)}">
+      <span class="n" aria-hidden="true">${i + 1}</span>
+      <img class="ink" src="img/hit-${t.id}.webp" width="${prints[`hit-${t.id}`].w}" height="${prints[`hit-${t.id}`].h}" style="--s:${t.size}" alt="${esc(t.says)}" loading="lazy" decoding="async">
+      <span class="by">Words by ${esc(t.words)}</span>
+      <span class="peek">${picture(t.id, '(min-width: 900px) 30vw, 30vw', t.alt)}</span>
+    </a></li>`
 
   const stop = (s) => `
-    <li class="pen" data-place="${esc(s.place)}" data-status="${s.status}"${s.from ? ` data-from="${s.from}"` : ''}${s.to ? ` data-to="${s.to}"` : ''}>
-      <h3>${esc(s.place)}${s.country ? ` <small>${esc(s.country)}</small>` : ''}</h3>
+    <li data-place="${esc(s.place)}" data-status="${s.status}"${s.from ? ` data-from="${s.from}"` : ''}${s.to ? ` data-to="${s.to}"` : ''}>
       <p class="when">${esc(s.when)}</p>
-      <p class="status">${STATUS[s.status]}</p>
-      <a class="hand" href="#book" data-go="${esc(s.place)}">${ASK[s.status]}</a>
+      <h3>${esc(s.place)}${s.status === 'full' ? ` <span class="slip">${STATUS.full}</span>` : ''}</h3>
+      <p class="status">${s.country ? `${esc(s.country)}. ` : ''}${s.status === 'full' ? '' : `<b>${STATUS[s.status]}</b>`}</p>
+      <a${s.status === 'open' ? ' class="slip"' : ''} href="#requests" data-go="${esc(s.place)}">${ASK[s.status]}<span class="sr">: ${esc(s.place)}</span></a>
     </li>`
+  const soon = (s) => `
+    <li><a href="#requests" data-go="${esc(s.place)}"><b>${esc(s.place)}</b> <span>${esc([s.country, s.when].filter(Boolean).join('. '))}</span></a></li>`
+
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'TattooParlor', name: site.name, url, image: `${url}og.jpg`, email: site.email, description: ogDescription,
+    address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' },
+    founder: { '@type': 'Person', name: 'Terrie Karam' }, sameAs: [site.instagram],
+  }
 
   return `<!DOCTYPE html>
 <html lang="en-GB">
@@ -70,155 +79,158 @@ ${demo ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" h
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(ogDescription)}">
 <meta name="twitter:image" content="${url}og.jpg">
-<meta name="theme-color" content="#faf7f2">
+<meta name="theme-color" content="#b80c35">
 <link rel="icon" href="${url}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${url}favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${url}apple-touch-icon.png">
-<link rel="preload" href="fonts/Double-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Pica-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="img/ink-champagne.webp" as="image" type="image/webp">
+<link rel="preload" href="fonts/Londrina-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Averia-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?${v.css}">
-<script>(c=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;c.add('moves');try{if(!location.hash&&!sessionStorage.getItem('seen'))c.add('intro')}catch(e){}})(document.documentElement.classList)</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('moves')</script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<a class="skip" href="#words">Skip to the tattoos</a>
+<a class="skip" href="#tattoos">Skip to the tattoos</a>
 
 <header class="top" id="top">
-  <a class="name" href="#top">${mark()}<span>Terrie Titouu Tattoo</span></a>
+  <a class="name" href="#top">${mark()}<span>Terrie Titouu</span></a>
   <nav aria-label="Main">
-    <a class="wide" href="#words">Tattoos</a>
-    <a class="wide" href="#approach">How I work</a>
-    <a href="#dates">Dates</a>
-    <a class="wide" href="#shop">Shop</a>
-    <a class="solid" href="#book">Book</a>
+    <a class="wide" href="#tattoos">Tattoos</a>
+    <a class="wide" href="#terrie">Terrie</a>
+    <a href="#tour">Tour</a>
+    <a class="wide" href="#merch">Merch</a>
+    <a class="slip" href="#requests">Book</a>
   </nav>
 </header>
 
 <main>
-<section class="hero" aria-labelledby="hero-h">
-  <div class="arm">
-    <div class="sheet"><div class="frame">${picture('champagne', '(min-width: 900px) 58vw, 100vw', '“The champagne is on me.” tattooed along a forearm. Under the arm is the note it was copied from, signed “Love from Grandma”.', 'fetchpriority="high"')}
-      <div class="ink" aria-hidden="true"></div>
-    </div></div>
+<section class="poster red" aria-labelledby="poster-h">
+  <h1 id="poster-h"><span class="sr">Love hurts.</span>${big('LOVE', 1.5)}${big('HURTS', 1.5)}</h1>
+  <div class="her" role="img" aria-label="Terrie, printed in black ink on red like a gig poster: big dark curls, a wide smile, chin on hand, and small red tattoos down one arm.">
+    ${['skin', 'black'].map((i) => `<img class="lay-${i}" src="img/print-${i}-1600.webp" srcset="img/print-${i}-900.webp 900w, img/print-${i}-1600.webp 1600w" sizes="(min-width: 800px) max(50vw, 74vh), 120vw" width="${prints.print.w}" height="${prints.print.h}" alt="" fetchpriority="high">`).join('\n    ')}
   </div>
-  <div class="say">
-    <h1 id="hero-h">Her grandma’s handwriting.</h1>
-    <p>I’m Terrie, a tattoo artist in London. Bring me a card, a note or a photo of someone you love. We’ll draw it together, and I’ll tattoo it in fine line.</p>
-    <p class="go"><a class="solid" href="#book">Book your appointment</a> <a class="hand" href="#dates">See where I’ll be</a></p>
+  <p class="soft">But my clients say I’m one of the softest.</p>
+  <div class="bill">
+    <p>I’m Terrie. I tattoo handwriting and fine line, in London and on tour.</p>
     <p class="next" data-next hidden></p>
+    <p><a class="slip" href="#requests">Book your tattoo</a></p>
   </div>
 </section>
 
-<section class="words" id="words" aria-labelledby="words-h">
-  <header>
-    <h2 id="words-h">In their own hand</h2>
+<section class="side a" id="tattoos" aria-labelledby="a-h">
+  <header class="black">
+    <h2 id="a-h"><span class="sr">Side A: their own words</span>${big('SIDE A', .9)}</h2>
     <p>People bring me a birthday card, a postcard, a scrap of paper. I tattoo the words the way they were written.</p>
-  </header>
-${work.words.map(row).join('')}
-</section>
-
-<section class="pictures" id="pictures" aria-labelledby="pictures-h">
-  <div class="stage" data-stage="${work.pictures.stage.id}" style="--r:${ratio(work.pictures.stage.id)}">
-    <div class="hold">
-      <header>
-        <h2 id="pictures-h">From a picture</h2>
-        <p>A photo on your phone is enough. I find the few lines that are really them.</p>
-        <p class="cap">${esc(work.pictures.stage.from)}</p>
-      </header>
-      <div class="sheet"><div class="frame">${picture('hug', '(min-width: 800px) 60vw, 100vw', work.pictures.stage.alt)}</div></div>
-    </div>
-  </div>
-${work.pictures.rows.map(row).join('')}
-  <div class="five">${work.pictures.small.map((p) => `
-    <figure${p.wide ? ' class="wide-one"' : ''}><div class="frame">${picture(p.id, `(min-width: 800px) 25vw, ${p.wide ? 100 : 50}vw`, p.alt)}</div><figcaption>${esc(p.from)}</figcaption></figure>`).join('')}
-  </div>
-</section>
-
-<section class="approach" id="approach" aria-labelledby="approach-h">
-  <h2 id="approach-h">Guide me, <br>I draw.</h2>
-  ${drawn('hands')}
-  <div class="face" style="--face:${ratio('terrie')}"><div class="frame">${picture('terrie', '(min-width: 800px) 42vw, 100vw', 'Terrie, smiling, with dark curly hair and a black shirt, chin on hand. Small tattoos run down one forearm, including red lips with a black lightning bolt.')}</div></div>
-  <div class="tell">
-    <ol>
-      <li class="pen"><h3>Your story</h3><p>Email me your idea and where it comes from. On the day, bring the card, the note or the photo with you.</p></li>
-      <li class="pen"><h3>Our drawing</h3><p>I only draw next to you, on the day of the session, so you get what you want. You guide me, I draw.</p></li>
-      <li class="pen"><h3>Your tattoo</h3><p>It shouldn’t be that painful. My clients say I’m one of the softest tattoo artists they’ve had. Black or colour, always vegan ink.</p></li>
-      <li class="pen"><h3>Afterwards</h3><p>I cover it with second skin and email you the aftercare. A touch-up one to three months later is included in the price.</p></li>
+  </header>${work.scenes.map((s) => scene(s, `Words by ${esc(s.words)}`, 'Ink by Terrie')).join('')}
+  <div class="tracks bone">
+    <h3 class="sr">All eight</h3>
+    <ol>${work.tracks.map(track).join('')}
     </ol>
-    <blockquote><p>It’s not just my design; it’s theirs, too.</p></blockquote>
-    <p class="bio">I was born in France and studied fashion, then interior design at art school in Paris. Friends kept asking me to draw tattoos for other artists to do. So I trained for three years and did them myself. Since then I’ve tattooed in Lebanon, Congo, Los Angeles and Paris.</p>
   </div>
 </section>
 
-<section class="people" aria-labelledby="people-h">
-  <h2 id="people-h">Arms you might know</h2>
-  <p class="names">${site.people.map((n) => `<span>${esc(n)}</span>`).join(' ')}</p>
-  <div class="strip" tabindex="0" role="group" aria-label="Photographs of Terrie at work and with clients">
-    <figure><div class="frame">${picture('alexandra-burke', '(min-width: 800px) 25vw, 60vw', 'Terrie and Alexandra Burke laughing with their arms round each other.')}</div><figcaption>With Alexandra Burke</figcaption></figure>
-    <figure><div class="frame">${picture('the-vamps', '(min-width: 800px) 25vw, 60vw', 'Terrie in the middle of a group of five backstage, blowing a kiss and making a peace sign.')}</div><figcaption>Backstage with The Vamps</figcaption></figure>
-    <figure><div class="frame">${picture('connor-ball', '(min-width: 800px) 25vw, 60vw', 'Terrie, in black gloves, tattooing Connor Ball’s forearm as he watches.')}</div><figcaption>Tattooing Connor Ball</figcaption></figure>
-    <figure><div class="frame">${picture('podcast', '(min-width: 800px) 25vw, 60vw', 'Terrie in headphones at a microphone.')}</div><figcaption>On the Nearly Weds podcast</figcaption></figure>
-  </div>
-</section>
-
-<section class="dates" id="dates" aria-labelledby="dates-h">
-  <header>
-    <h2 id="dates-h">Where I’ll be</h2>
-    <p>Mostly London, often somewhere else. ${esc(dates.waitingList)}</p>
-  </header>
-  <ul data-stops>${dates.stops.map(stop).join('')}
+<section class="side b" id="pictures" aria-labelledby="b-h">
+  <header class="black">
+    <h2 id="b-h"><span class="sr">Side B: from a picture</span>${big('SIDE B', .9)}</h2>
+    <p>No words? Bring a picture. One on your phone is enough. I find the few lines that are really them.</p>
+  </header>${scene(work.picture, esc(work.picture.words), 'Ink by Terrie')}
+  <ul class="wall black">${work.wall.map((p) => `
+    <li><a href="${full(p.id)}" data-open="${p.id}" data-credit="${esc(p.from)}">${picture(p.id, '(min-width: 900px) 25vw, 50vw', p.alt)}<span class="slip">${esc(p.from)}</span></a></li>`).join('')}
   </ul>
 </section>
 
-<section class="book" id="book" aria-labelledby="book-h">
-  <header>
-    <h2 id="book-h">Write to me</h2>
-    <p>Fill in the gaps and it becomes an email to me. I reply within 72 hours when bookings are open. Check your junk mail, please!</p>
-  </header>
-  <form class="letter sheet" action="mailto:${site.email}" method="post" enctype="text/plain" data-letter novalidate>
-    ${drawn('lily')}
-    <p>Hello Terrie,</p>
-    <p><label>My name is <span class="nb"><input name="name" autocomplete="name" required style="--n:22">,</span></label> <label>I was born on <input name="born" type="date" autocomplete="bday" required></label> <label>and my email is <span class="nb"><input name="email" type="email" autocomplete="email" required style="--n:26">.</span></label></p>
-    <p><label>I’d like you to tattoo me in <select name="place" required>${dates.stops.map((s) => `<option data-place="${esc(s.place)}">${esc(s.place)}</option>`).join('')}</select>.</label></p>
-    <p><label class="block">This is what I’d like, and the story behind it: <textarea name="story" rows="4" required></textarea></label></p>
-    <p><label>I’d like it on my <span class="nb"><input name="where" required style="--n:20" placeholder="inner forearm">,</span></label> <label>about <input name="size" inputmode="decimal" required style="--n:4" placeholder="8"> cm wide.</label></p>
-    <p><label class="block">One more thing (if there is one): <textarea name="more" rows="2"></textarea></label></p>
-    <p>See you soon,<br><output data-sign>&nbsp;</output></p>
+<section class="guide skin" id="terrie" aria-labelledby="guide-h">
+  <h2 id="guide-h"><span class="sr">Guide me, I draw.</span>${big('GUIDE ME.', 1)}${big('I DRAW.', .84)}</h2>
+  <div class="hands" data-drawn="hands" aria-hidden="true"><img src="img/ink-hands.webp" alt="" loading="lazy" decoding="async"></div>
+  <ol class="how">
+    <li><h3>Your story</h3><p>Email me your idea and where it comes from. On the day, bring the card, the note or the photo with you.</p></li>
+    <li><h3>Our drawing</h3><p>I only draw next to you, on the day of the session, so you get what you want.</p></li>
+    <li><h3>Your tattoo</h3><p>It shouldn’t be that painful. Black or colour, always vegan ink.</p></li>
+    <li><h3>Afterwards</h3><p>I cover it with second skin and email you the aftercare. A touch-up one to three months later is included in the price.</p></li>
+  </ol>
+  <div class="own">
+    <div class="armpic">${picture('arm', '(min-width: 900px) 58vw, 100vw', 'Terrie’s own forearms, covered in small tattoos: red lips with a black lightning bolt, a red bolt, the word GAGA, and “A head full of dreams” in red capitals.')}</div>
+    <div class="bio">
+      <h3>My own greatest hits</h3>
+      <p>Lips and lightning. Gaga. “A head full of dreams.” Look closely, they’re all on my arms.</p>
+      <p>I was born in France and studied fashion, then interior design at art school in Paris. Friends kept asking me to draw tattoos for other artists to do. So I trained for three years and did them myself. Since then I’ve tattooed in Lebanon, Congo, Los Angeles and Paris.</p>
+      <blockquote><p>It’s not just my design; it’s theirs, too.</p></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="guests red" aria-labelledby="guests-h">
+  <h2 id="guests-h">On the guest list</h2>
+  <ul class="names">${site.people.map((n) => `
+    <li style="--w:${width(n.toUpperCase())}"><span class="sr">${esc(n)}</span>${big(n.toUpperCase(), 1.15)}</li>`).join('')}
+  </ul>
+  <div class="strip" tabindex="0" role="group" aria-label="Photographs of Terrie at work and with clients">
+    ${[['alexandra-burke', 'With Alexandra Burke', 'Terrie and Alexandra Burke laughing with their arms round each other.'], ['the-vamps', 'Backstage with The Vamps', 'Terrie in the middle of a group of five backstage, blowing a kiss and making a peace sign.'], ['connor-ball', 'Tattooing Connor Ball', 'Terrie, in black gloves, tattooing Connor Ball’s forearm as he watches.'], ['podcast', 'On the Nearly Weds podcast', 'Terrie in headphones at a microphone.']].map(([id, cap, alt]) => `<figure>${picture(id, '(min-width: 900px) 24vw, 66vw', alt)}<figcaption class="slip">${cap}</figcaption></figure>`).join('\n    ')}
+  </div>
+</section>
+
+<section class="tour black" id="tour" aria-labelledby="tour-h">
+  <h2 id="tour-h"><span class="sr">The Love Hurts tour: where I’ll be</span>${big('THE LOVE HURTS TOUR', 1.25)}</h2>
+  <ul class="stops" data-stops>${dates.stops.filter((s) => s.status !== 'soon').map(stop).join('')}
+  </ul>
+  <h3 class="later">Coming soon</h3>
+  <ul class="soon">${dates.stops.filter((s) => s.status === 'soon').map(soon).join('')}
+  </ul>
+  <p class="wait">${esc(dates.waitingList)}</p>
+</section>
+
+<section class="requests bone" id="requests" aria-labelledby="requests-h">
+  <form action="mailto:${site.email}" method="post" enctype="text/plain" data-letter novalidate>
+    <h2 id="requests-h"><span class="sr">Book your tattoo.</span><label for="for"><span class="sr">This one’s for</span>${big('THIS ONE’S FOR', .9)}</label></h2>
+    <input class="dedicate" id="for" name="for" autocomplete="off" placeholder="my grandma" maxlength="40" required>
+    <p class="lead">Tell me who your tattoo is for, and this page writes me the email. I reply within 72 hours when bookings are open. Check your junk mail, please!</p>
+    <div class="slots">
+      <label class="all">What you’d like, and the story behind it <textarea name="story" rows="4" required></textarea></label>
+      <label>Where on you <input name="where" required placeholder="inner forearm"></label>
+      <label>Width in cm <input name="size" inputmode="decimal" required placeholder="8"></label>
+      <label>Which city <select name="place" required>${dates.stops.map((s) => `<option data-place="${esc(s.place)}">${esc(s.place)}</option>`).join('')}</select></label>
+      <label>Your name <input name="name" autocomplete="name" required></label>
+      <label>Your email <input name="email" type="email" autocomplete="email" required></label>
+      <label>Date of birth <input name="born" type="date" autocomplete="bday" required></label>
+      <label class="all">Anything else? <textarea name="more" rows="2"></textarea></label>
+    </div>
     <p class="oops" role="alert" data-oops hidden></p>
-    <p class="go"><button class="solid" type="submit">Turn it into an email</button></p>
-    <p class="fine">Your email app opens with the letter written. Attach photos of the card, the note or the picture, then press send.</p>
-    <div class="sent pen" data-sent hidden tabindex="-1">
-      <p><b>Your letter is ready in your email app.</b> Attach your photos and press send.</p>
-      <p>Nothing opened? <button type="button" data-copy>Copy the letter</button> and send it to <a href="mailto:${site.email}">${site.email}</a>.</p>
+    <p class="go"><button class="slip ink" type="submit">Write my email</button> <span>Your email app opens with it written. Attach photos of the card, the note or the picture, then press send.</span></p>
+    <div class="sent" data-sent hidden tabindex="-1">
+      <p><b>Your email is ready in your email app.</b> Attach your photos and press send.</p>
+      <p>Nothing opened? <button type="button" data-copy>Copy the email</button> and send it to <a href="mailto:${site.email}">${site.email}</a>.</p>
     </div>
   </form>
 </section>
 
-<section class="shop" id="shop" aria-labelledby="shop-h">
+<section class="merch skin" id="merch" aria-labelledby="merch-h">
   <header>
-    <h2 id="shop-h">Or hang it up</h2>
+    <h2 id="merch-h"><span class="sr">Merch</span>${big('MERCH', .62)}</h2>
     <p>My sketches, framed at A3 or printed on a bag. Pick one and I’ll email you the price.</p>
   </header>
-  <ul class="wall">${work.sketches.map(([id, name]) => `
+  <ul class="rail">${work.sketches.map(([id, name]) => `
     <li><a href="${mail(`Your ${name} sketch`, `Hello Terrie,\n\nI’d like your ${name} sketch. Could you tell me the price, please?\n\nA3 poster or bag: \nMy name: \n`)}"><img src="img/${id}.webp" width="${images[id].w}" height="${images[id].h}" alt="Sketch of ${esc(name)}" loading="lazy" decoding="async"><span>${esc(name)}</span></a></li>`).join('')}
   </ul>
-  <div class="bags"><div class="frame">${picture('bags', '(min-width: 800px) 33vw, 100vw', 'Three cotton tote bags on a wooden floor, printed with red lips and a black lightning bolt, and the words “May the ART be with you.”')}</div><p>And the bags. <a href="${mail('Your tote bag', 'Hello Terrie,\n\nI’d like one of your bags. Could you tell me the price, please?\n\nMy name: \n')}">Ask about a bag</a></p></div>
+  <div class="bags">${picture('bags', '(min-width: 900px) 40vw, 100vw', 'Three cotton tote bags on a wooden floor, printed with red lips and a black lightning bolt, and the words “May the ART be with you.”')}<p>And the bags. <a href="${mail('Your tote bag', 'Hello Terrie,\n\nI’d like one of your bags. Could you tell me the price, please?\n\nMy name: \n')}">Ask about a bag</a></p></div>
 </section>
 </main>
 
-<footer class="end">
-  <div class="row last" style="--sum:${ratio('seeyou')};--n:1"><div class="set">${plate({ id: 'seeyou', from: 'Her dad’s handwriting, from a postcard', alt: '“See you soon.” tattooed on a forearm, with the postcard from her dad that it was copied from held above it.' }, '(min-width: 800px) 60vw, 100vw')}
-  <div class="sign">
-    ${mark('big')}
-    <p class="may">May the ART be with you.</p>
-    <p><a href="#book">Book your appointment</a><br><a href="mailto:${site.email}">${site.email}</a><br><a href="${site.instagram}">${site.handle}</a></p>
-    <p class="fine">Terrie Titouu Tattoo, London<br>Site by AlexWilder-Dev</p>
+<footer class="encore red">
+  ${mark('huge')}
+  <p class="may"><span class="sr">May the ART be with you.</span>${big('MAY THE ART BE WITH YOU', 1.15)}</p>
+  <div class="foot">
+    <p><a href="mailto:${site.email}">${site.email}</a><br><a href="${site.instagram}">${site.handle}</a></p>
+    <p>Terrie Titouu Tattoo, London<br>Site by AlexWilder-Dev</p>
   </div>
-  </div></div>
 </footer>
 
-<script>window.INK = 'ink.json?${v.ink}'; window.LINE = ${JSON.stringify(champagne)}</script>
+<dialog class="look" aria-label="Tattoo" data-look>
+  <img alt="" data-look-img>
+  <p class="slip" data-look-credit></p>
+  <p class="move"><button type="button" class="slip" data-step="-1">Back</button> <button type="button" class="slip" data-step="1">Next</button> <button type="button" class="slip" data-shut>Close</button></p>
+</dialog>
+
+<script>window.INK = 'ink.json?${v.ink}'</script>
 <script src="site.js?${v.js}" defer></script>
 </body>
 </html>
