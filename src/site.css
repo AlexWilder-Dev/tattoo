@@ -117,8 +117,8 @@ a.slip:hover::before, button.slip:hover::before { background: var(--black) }
 .scene.bone .slip:not(.two) { color: var(--bone) }
 .scene.bone .slip:not(.two)::before { background: var(--red) }
 .scene.red + .scene, .scene { z-index: 0 }
-@media (max-width: 799px) { .cam { --w: 120cqw } .scene[data-ink=pook] .cam { --w: 118cqw } .scene[data-ink=loveyou] .cam { --w: 124cqw } .scene[data-ink=horse] .cam { --w: 122cqw } }
-@media (min-width: 800px) { .scene[data-ink=pook] figcaption { left: auto; right: calc(var(--gut) * 1.6); bottom: auto; top: clamp(20px, 5svh, 60px) } }
+@media (max-width: 799px), (max-aspect-ratio: 10999/10000) { .cam { --w: 120cqw } .scene[data-ink=pook] .cam { --w: 118cqw } .scene[data-ink=loveyou] .cam { --w: 124cqw } .scene[data-ink=horse] .cam { --w: 122cqw } }
+@media (min-width: 800px) and (min-aspect-ratio: 11/10) { .scene[data-ink=pook] figcaption { left: auto; right: calc(var(--gut) * 1.6); bottom: auto; top: clamp(20px, 5svh, 60px) } }
 
 .notes { padding: var(--gap) var(--gut) }
 .notes li { position: relative }

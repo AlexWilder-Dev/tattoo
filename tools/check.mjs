@@ -76,7 +76,7 @@ for (const size of [[1280, 720], [1366, 650], [1440, 900], [1920, 1080], [1024, 
 }))
 
 // each tattoo is written while the screen is held still, finished before the photograph starts, and credited at the end
-for (const size of [[1280, 800], [390, 844], [768, 1024]]) jobs.push(visit(`tattoos at ${size[0]}px`, { size }, async (p, is) => {
+for (const size of [[1280, 800], [390, 844], [768, 1024], [820, 1180]]) jobs.push(visit(`tattoos at ${size[0]}px`, { size }, async (p, is) => {
   await p.waitForSelector('.scene .ink')
   const look = (id) => p.evaluate((id) => {
     const f = document.querySelector(`.scene[data-ink=${id}]`), cv = f.querySelector('canvas'), h = f.querySelector('.hold').getBoundingClientRect()
@@ -89,7 +89,7 @@ for (const size of [[1280, 800], [390, 844], [768, 1024]]) jobs.push(visit(`tatt
     const cam = f.querySelector('.cam'), view = new DOMMatrix(getComputedStyle(cam).transform), spots = []
     if (real.naturalWidth) ink(real).forEach((v, i) => { if (v > 100) { const q = view.transformPoint({ x: cv.offsetLeft + (i % 160 + .5) / 160 * cv.offsetWidth, y: cv.offsetTop + (Math.floor(i / 160) + .5) / 160 * cv.offsetHeight }); spots.push([q.x + h.left, q.y + h.top]) } })
     const img = f.querySelector('img'), slip = f.querySelector('.two')
-    return { done: real.complete && real.naturalWidth ? +(count(cv) / count(real)).toFixed(3) : -1, photo: +img.style.opacity, soaked: img.style.maskImage === 'none', sheet: +f.querySelector('.ink').style.opacity, credit: +slip.style.opacity, seen: spots.length > 20 && spots.every(([x, y]) => x > 0 && x < innerWidth && y > 0 && y < innerHeight), scale: +Math.hypot(view.a, view.b).toFixed(2), turned: +(Math.atan2(view.b, view.a) * 57.3).toFixed(1), still: Math.abs(h.top) < 2 }
+    return { done: real.complete && real.naturalWidth ? +(count(cv) / count(real)).toFixed(3) : -1, photo: +img.style.opacity, soaked: img.style.maskImage === 'none', sheet: +f.querySelector('.ink').style.opacity, credit: +slip.style.opacity, covered: [...f.querySelectorAll('.slip')].reduce((n, e) => { const b = e.getBoundingClientRect(); return n + spots.filter(([x, y]) => x > b.left && x < b.right && y > b.top && y < b.bottom).length }, 0), seen: spots.length > 20 && spots.every(([x, y]) => x > 0 && x < innerWidth && y > 0 && y < innerHeight), scale: +Math.hypot(view.a, view.b).toFixed(2), turned: +(Math.atan2(view.b, view.a) * 57.3).toFixed(1), still: Math.abs(h.top) < 2 }
   }, id)
   // goes to a point in the scroll, waits for the page to get there, and makes sure it stays
   const go = async (id, at, right) => {
@@ -102,12 +102,12 @@ for (const size of [[1280, 800], [390, 844], [768, 1024]]) jobs.push(visit(`tatt
   const whole = (v) => v.done > .97 && v.done < 1.03
   const blank = (v) => v.done >= 0 && v.done < .15 && v.photo === 0 && v.still
   const drawn = (v) => whole(v) && v.photo === 0 && v.seen && v.still
-  const photo = (v) => v.photo === 1 && v.soaked && v.sheet === 0 && v.credit === 1 && v.seen && v.still
+  const photo = (v) => !v.covered && v.photo === 1 && v.soaked && v.sheet === 0 && v.credit === 1 && v.seen && v.still
   for (const id of await p.$$eval('.scene', (a) => a.map((e) => e.dataset.ink))) {
     const start = await go(id, 0, blank), early = await go(id, .2, (v) => v.scale > 1 && v.done > .2), mid = await go(id, .46, drawn), end = await go(id, .99, photo)
     is(blank(start), `${id} starts as plain colour`, start)
     is(drawn(mid), `${id} is finished, large and all in view before the photograph starts`, mid)
-    is(photo(end), `${id} ends as the photograph, tattoo in view, credited to Terrie`, end)
+    is(photo(end), `${id} ends as the photograph, tattoo in view and not under a label, credited to Terrie`, end)
     is(early.scale > 1.05 && early.photo === 0 && end.scale === 1 && end.turned === 0, `${id} is written close up, and comes to rest square`, [early, end])
   }
 }))
