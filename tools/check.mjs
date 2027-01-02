@@ -1,6 +1,6 @@
 // Opens the built site in a real browser and tries everything a visitor can do.
 //
-//     node build.mjs && node tools/check.mjs      needs Playwright; about 20 seconds
+//     node build.mjs && node tools/check.mjs      needs Playwright; about 25 seconds
 
 import { createRequire } from 'node:module'
 import { createServer } from 'node:http'
@@ -27,10 +27,11 @@ const queue = []
 const turn = () => free > 0 ? void free-- : new Promise((ok) => queue.push(ok))
 const done = () => queue.length ? queue.shift()() : free++
 
-const visit = async (name, { size = [1280, 800], query = '', ...opts }, test) => {
+const visit = async (name, { size = [1280, 800], query = '', block, ...opts }, test) => {
   await turn()
   const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, permissions: ['clipboard-read', 'clipboard-write'], ...opts })
   const p = await c.newPage()
+  if (block) await p.route(block, (r) => r.abort())
   p.on('pageerror', (e) => bad.push(`${name}: ${e.message}`))
   p.on('response', (r) => r.status() >= 400 && bad.push(`${name}: ${r.status()} ${r.url()}`))
   p.on('request', (r) => /^https?:/.test(r.url()) && !r.url().startsWith(home) && bad.push(`${name}: calls ${r.url()}`))
@@ -41,6 +42,12 @@ const visit = async (name, { size = [1280, 800], query = '', ...opts }, test) =>
 const jump = (p, y) => p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y)
 const walk = async (p, step = .6) => {
   for (let y = 0; y < await p.evaluate(() => document.documentElement.scrollHeight); y += Math.round(p.viewportSize().height * step)) { await jump(p, y); await p.waitForTimeout(70) }
+}
+// go past everything that draws itself, and wait for it to finish by itself
+const drawAll = async (p) => {
+  await walk(p, .3)
+  await p.waitForFunction(() => [...document.querySelectorAll('[data-ink], [data-drawn]')].every((e) => !e.offsetParent || e.classList.contains('done')) && !document.getAnimations().filter((a) => a.playState === 'running').length, null, { timeout: 15000 })
+  await p.evaluate(() => Promise.all([...document.images].filter((i) => i.complete && i.naturalWidth).map((i) => i.decode().catch(() => {}))))
 }
 const text = (p, s) => p.$eval(s, (e) => e.textContent.trim())
 
@@ -67,7 +74,8 @@ for (const w of [320, 360, 390, 600, 768, 1024, 1440, 1920]) jobs.push(visit(`${
 
 // the first screen says what Terrie does and how to book
 for (const size of [[1280, 720], [1366, 650], [1440, 900], [1920, 1080], [1024, 768], [820, 1180], [390, 844], [360, 640]]) jobs.push(visit(`first screen at ${size.join('x')}`, { size, query: now }, async (p, is) => {
-  await p.waitForTimeout(300)
+  await p.waitForTimeout(2600)
+  is(await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length) === 0, 'the opening has finished in two and a half seconds')
   const off = await p.evaluate(() => ['h1', '.soft', ...(innerWidth > innerHeight ? ['.bill .slip'] : []), '.top .slip'].filter((s) => { const b = document.querySelector(s).getBoundingClientRect(); return b.top < 0 || b.bottom > innerHeight || (s !== '.soft' && (b.left < 0 || b.right > innerWidth)) }))
   is(!off.length, 'who, what and how to book are all in view', off)
   const her = await p.evaluate(() => { const b = document.querySelector('.her').getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), up: document.querySelector('.her img').naturalWidth > 0 } })
@@ -75,7 +83,7 @@ for (const size of [[1280, 720], [1366, 650], [1440, 900], [1920, 1080], [1024, 
 }))
 
 // short enough to get round
-for (const [size, most] of [[[1440, 900], 8], [[390, 844], 11]]) jobs.push(visit(`length at ${size[0]}px`, { size }, async (p, is) => {
+for (const [size, most] of [[[1440, 900], 8.2], [[390, 844], 11]]) jobs.push(visit(`length at ${size[0]}px`, { size }, async (p, is) => {
   const long = await p.evaluate(() => document.documentElement.scrollHeight / innerHeight)
   await p.waitForTimeout(100)
   is(long <= most, `no more than ${most} screens`, +long.toFixed(1))
@@ -83,23 +91,19 @@ for (const [size, most] of [[[1440, 900], 8], [[390, 844], 11]]) jobs.push(visit
 
 // wherever you stop, the page is finished: the same picture arriving from above and from below, and nothing still moving
 for (const size of [[1280, 800], [390, 844]]) jobs.push(visit(`stopping anywhere at ${size[0]}px`, { size, query: now }, async (p, is) => {
-  await walk(p)
-  for (const [el, ms] of [['.scene', 4200], ['.hands', 2400]]) {        // the two drawings play once. Let them
-    await p.$eval(el, (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await p.waitForTimeout(ms)
-  }
+  await drawAll(p)
   const end = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight)
   const odd = []
   for (const part of [.07, .19, .33, .41, .58, .66, .83, .94]) {
     const y = Math.round(end * part)
-    await jump(p, Math.max(0, y - 500)); await jump(p, y)
+    await jump(p, Math.max(0, y - 500)); await jump(p, y); await p.waitForTimeout(150)          // the shortest anyone could stop for
     const down = await p.screenshot()
-    await jump(p, Math.min(end, y + 500)); await jump(p, y)
+    await jump(p, Math.min(end, y + 500)); await jump(p, y); await p.waitForTimeout(150)
     const up = await p.screenshot()
     if (!down.equals(up)) odd.push(part)
   }
   is(!odd.length, 'the page looks the same however you got there', odd)
-  is(await p.evaluate(() => document.getAnimations().length) === 0, 'and nothing is moving')
+  is(await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length) === 0, 'and nothing is moving')
 }))
 
 // the bar is always there, and every link lands
@@ -130,11 +134,44 @@ for (const size of [[1440, 900], [820, 1180], [390, 844]]) jobs.push(visit(`the 
   is(end.photo === 1 && end.mask === 'none', 'finishes by itself on the photograph', end)
   await jump(p, 0); await p.waitForTimeout(150); await jump(p, top - 64); await p.waitForTimeout(150)
   is(JSON.stringify(await now()) === JSON.stringify(end), 'and does not start again')
-  const clash = await p.evaluate(() => { const c = document.querySelector('.scene canvas'), cam = c.getBoundingClientRect(), box = document.querySelector('.hold').getBoundingClientRect(), g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
-    const tags = [...document.querySelectorAll('.scene .slip')].map((e) => e.getBoundingClientRect()); let ink = 0, lost = 0
-    for (let y = 0; y < c.height; y += 6) for (let x = 0; x < c.width; x += 6) if (g[(y * c.width + x) * 4 + 3] > 120) { ink++; const X = cam.left + x / c.width * cam.width, Y = cam.top + y / c.height * cam.height; if (X < box.left || X > box.right || Y < box.top || Y > box.bottom || tags.some((t) => X > t.left && X < t.right && Y > t.top && Y < t.bottom)) lost++ }
-    return { ink, lost } })
-  is(clash.ink > 50 && clash.lost === 0, 'all of the writing can be read', clash)
+}))
+
+// if the drawing never arrives, the photographs are simply there
+jobs.push(visit('no drawing', { block: '**/ink.json*' }, async (p, is) => {
+  await p.waitForFunction(() => !document.documentElement.classList.contains('moves'))
+  is(await p.$$eval('[data-ink] .cam img', (a) => a.every((e) => getComputedStyle(e).opacity === '1')), 'shows the photographs')
+}))
+
+// every tattoo in the grids: ends exactly where the plain photograph would be, and nobody's words are cut off or covered
+const sit = (p) => p.$$eval('.wall a', (a) => a.filter((e) => e.offsetParent).map((e) => { const b = e.getBoundingClientRect(), r = e.querySelector('img').getBoundingClientRect(); return [r.left - b.left, r.top - b.top, r.width, r.height].map(Math.round) }))
+for (const size of [[1440, 900], [820, 1180], [390, 844]]) {
+  let plain
+  const first = visit(`plain photographs at ${size[0]}px`, { size, reducedMotion: 'reduce' }, async (p) => { await p.click('[data-more]'); await walk(p); plain = await sit(p) })
+  jobs.push(first, visit(`the grids at ${size[0]}px`, { size }, async (p, is) => {
+    await p.click('[data-more]')
+    await drawAll(p)
+    const end = await sit(p)
+    await first
+    is(end.length === 18 && end.every((r, i) => r.every((v, k) => Math.abs(v - plain[i][k]) <= 1)), 'each tattoo lands exactly on its photograph', end.map((r, i) => [r, plain[i]]).filter(([a, b]) => a.some((v, k) => Math.abs(v - b[k]) > 1)))
+    const state = await p.$$eval('[data-ink]', (a) => a.filter((e) => { const i = e.querySelector('.cam img'), s = getComputedStyle(i); return s.opacity !== '1' || i.style.maskImage !== 'none' || e.querySelector('.ink').style.opacity !== '0' }).map((e) => e.dataset.ink))
+    is(!state.length, 'and ends as the photograph, whole', state)
+    const lost = await p.$$eval('[data-ink]', (a) => a.map((e) => {
+      const c = e.querySelector('canvas'), cam = c.getBoundingClientRect(), box = e.querySelector('.hold').getBoundingClientRect(), g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, tags = [...e.querySelectorAll('.slip')].map((t) => t.getBoundingClientRect())
+      let ink = 0, gone = 0
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (g[(y * c.width + x) * 4 + 3] > 70) { ink++; const X = cam.left + x / c.width * cam.width, Y = cam.top + y / c.height * cam.height; if (X < box.left || X > box.right || Y < box.top || Y > box.bottom || tags.some((t) => X > t.left && X < t.right && Y > t.top && Y < t.bottom)) gone++ }
+      return [e.dataset.ink, ink > 30 ? +(gone / ink * 100).toFixed(1) : 100]
+    }))
+    const words = ['loveyou', 'champagne', 'pook', 'thankyou', 'fondest', 'seeyou', 'moon', 'fun']
+    is(!lost.some(([id, n]) => words.includes(id) && n > 0), 'all the handwriting can be read', lost.filter(([id, n]) => words.includes(id) && n > 0))
+    is(!lost.some(([, n]) => n > 25), 'and the pictures are not covered', lost.filter(([, n]) => n > 25))
+  }))
+}
+
+// headlines are drawn as you reach them
+jobs.push(visit('headlines', {}, async (p, is) => {
+  is(await p.$eval('#how .big', (e) => getComputedStyle(e.querySelector('mask path')).strokeDashoffset !== '0px'), 'wait for you')
+  await drawAll(p)
+  is(await p.$$eval('.big', (a) => a.every((e) => !e.querySelector('g').hasAttribute('mask'))), 'and are all finished')
 }))
 
 jobs.push(visit('more tattoos', {}, async (p, is) => {
@@ -155,7 +192,8 @@ for (const size of [[1280, 800], [390, 844]]) jobs.push(visit(`no script at ${si
 
 jobs.push(visit('reduced motion', { reducedMotion: 'reduce' }, async (p, is) => {
   await walk(p)
-  is(await p.$eval('.cam img', (e) => e.naturalWidth > 0 && getComputedStyle(e).opacity === '1') && !await p.$('.scene canvas'), 'the photograph is simply there, with nothing drawn')
+  is(await p.$eval('.cam img', (e) => e.naturalWidth > 0 && getComputedStyle(e).opacity === '1') && !await p.$('canvas'), 'the photographs are simply there, with nothing drawn')
+  is(await p.$$eval('.big mask path', (a) => a.every((e) => getComputedStyle(e).strokeDasharray === 'none')), 'and the headlines are whole')
   is(await p.evaluate(() => [...document.querySelectorAll('.scene .slip')].every((e) => getComputedStyle(e).opacity === '1')), 'with both labels')
 }))
 

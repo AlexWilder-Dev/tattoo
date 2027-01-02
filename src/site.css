@@ -1,4 +1,4 @@
-@font-face { font-family: Cut; src: url(fonts/Londrina-900.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Cut; src: url(fonts/Londrina-300.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: Worn; src: url(fonts/Averia-400.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: Worn; src: url(fonts/Averia-700.woff2) format("woff2"); font-weight: 700; font-display: swap }
 
@@ -36,11 +36,21 @@ button, input, select, textarea { font: inherit; color: inherit }
 section.red::before, section.black::before, section.skin::before, section.bone::before, footer::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(100% - 7px); height: 24px; background: inherit; -webkit-mask: url(img/edge.webp) 50% 0/1400px 24px repeat-x; mask: url(img/edge.webp) 50% 0/1400px 24px repeat-x; pointer-events: none }
 .poster::before { display: none }
 
-/* letters cut by hand, with the places the ink did not take */
-.big { width: 100%; height: auto; aspect-ratio: var(--r); fill: currentColor; font: 400 1000px var(--cut); -webkit-mask: url(img/wear.webp) 0 0/clamp(300px, 34vw, 640px); mask: url(img/wear.webp) 0 0/clamp(300px, 34vw, 640px) }
+/* headlines, drawn in one fine line */
+.big { width: 100%; height: auto; aspect-ratio: var(--r); fill: currentColor }
 h3, .wait { font: 400 1em/1 var(--cut); text-transform: uppercase }
 
 /* a strip of printed paper, pasted on */
+/* each stroke of a headline is uncovered by the one down its middle */
+.big mask rect { fill: #fff }
+.big mask path { fill: none; stroke: #fff; stroke-width: 130; stroke-linecap: round; stroke-linejoin: round }
+.moves .big mask rect { opacity: 0 }
+.moves .big.go mask rect, .moves .poster .big mask rect { animation: whole .01s var(--d) forwards }        /* drawn: now make sure of every corner */
+@keyframes whole { to { opacity: 1 } }
+.moves .big mask path { stroke-dasharray: 1.1 2; stroke-dashoffset: 1.15 }
+.moves .big.go mask path, .moves .poster .big mask path { animation: write var(--t) var(--d) cubic-bezier(.4, .1, .5, 1) forwards }
+@keyframes write { to { stroke-dashoffset: 0 } }
+
 .slip { position: relative; isolation: isolate; display: inline-block; font: 400 clamp(21px, 1.5vw, 26px)/1 var(--cut); text-transform: uppercase; color: var(--black); text-decoration: none; padding: .46em .75em .42em; border: 0; background: none; cursor: inherit }
 .slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bone); -webkit-mask: var(--block) 0 0/100% 100%; mask: var(--block) 0 0/100% 100%; transition: background-color .15s }
 .slip.ink { color: var(--bone) }
@@ -72,8 +82,8 @@ a.slip:hover::before, button.slip:hover::before { background: var(--black) }
 /* ---------- the poster ---------- */
 .poster { --gut: max(18px, 3vw); overflow: clip; display: flex; flex-direction: column; min-height: calc(100svh - var(--bar)); padding: 18px var(--gut) 0 }
 .poster h1 { display: grid; gap: 1.4svh }
-.poster h1 .big { aspect-ratio: auto; height: min(17svh, 40vw) }
-.her { position: relative; align-self: center; flex: 1; width: min(122vw, 78svh); margin-top: -8svh; aspect-ratio: 1600/2143; max-height: 70svh }
+.poster h1 .big { aspect-ratio: auto; height: min(14.5svh, 36vw) }
+.her { position: relative; align-self: center; flex: 1; width: min(122vw, 78svh); margin-top: -3.5svh; aspect-ratio: 1600/2143; max-height: 70svh }
 .her img { position: absolute; top: 0; left: 0; width: 100% }
 .soft { position: absolute; z-index: 2; left: var(--gut); bottom: 24px; font: 400 clamp(30px, 8.4vw, 44px)/1 var(--cut); text-transform: uppercase; max-width: 9em }
 .bill { position: relative; z-index: 2; margin: 0 calc(var(--gut) * -1); padding: 22px var(--gut) 34px; background: var(--black); display: grid; gap: 14px; justify-items: start }
@@ -95,6 +105,13 @@ a.slip:hover::before, button.slip:hover::before { background: var(--black) }
 }
 @media (min-width: 800px) and (min-aspect-ratio: 2/1) { .her { width: 38vw } }
 
+/* the portrait is printed in front of you: skin, then black */
+.moves .her img { animation: pull .6s .7s cubic-bezier(.6, .1, .3, 1) backwards }
+.moves .her .lay-black { animation-delay: 1.15s; animation-duration: .85s }
+.moves .soft, .moves .bill { animation: rise .4s 1.5s backwards } .moves .bill { animation-delay: 1.65s }
+@keyframes pull { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0) } }
+@keyframes rise { from { opacity: 0; translate: 0 10px } }
+
 /* ---------- the tattoos ---------- */
 .kind header { padding: var(--gap) var(--gut) clamp(26px, 3vw, 48px); display: grid; gap: 16px }
 .sketches header { display: grid; gap: 16px; padding: 0 var(--gut) }
@@ -107,6 +124,7 @@ a.slip:hover::before, button.slip:hover::before { background: var(--black) }
 .cam { --w: max(100cqw, 100cqh * var(--r)); position: absolute; width: var(--w); height: calc(var(--w) / var(--r)); left: calc((100cqw - var(--w)) / 2); top: clamp(min(0px, 100cqh - var(--w) / var(--r)), 50cqh - var(--w) / var(--r) * var(--y), max(0px, (100cqh - var(--w) / var(--r)) / 2)); transform-origin: 0 0 }
 .cam img { width: 100%; height: 100%; object-fit: cover }
 .cam .ink { position: absolute; inset: 0; pointer-events: none }
+.moves [data-ink] .cam img { opacity: 0 }          /* until it has been drawn. Without the drawing, the page drops .moves and the photograph is there */
 .ink canvas { position: absolute; display: block }
 .scene figcaption { position: absolute; z-index: 2; left: var(--gut); bottom: 26px; display: grid; justify-items: start }
 .scene .slip { font-size: clamp(25px, 2.3vw, 40px); transform: rotate(-1.6deg) }
@@ -116,14 +134,18 @@ a.slip:hover::before, button.slip:hover::before { background: var(--black) }
 
 .wall { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 8px; padding: 8px var(--gut) 0 }
 .wall .large { grid-column: span 2; grid-row: span 2 }
-.wall a { position: relative; display: block; aspect-ratio: 1; overflow: hidden }
-.wall img { width: 100%; height: 100%; object-fit: cover }
+.wall a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #fffaf3; color: var(--black) }
+.wall .hold { position: absolute; inset: 0; overflow: hidden; container-type: size }
+.wall .cam { left: calc((100cqw - var(--w)) * var(--px)); top: calc((100cqh - var(--w) / var(--r)) * var(--py)) }
+.scene .hold, .wall .hold { display: block } .cam { display: block }
 .wall .slip { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); font-size: clamp(17px, 1.3vw, 21px); transform: rotate(-1deg) }
 .wall li:nth-child(even) .slip { transform: rotate(1deg) }
 .wall .large .slip { font-size: clamp(21px, 1.7vw, 28px) }
-@media (max-width: 599px) { .wall li:not(.large) .slip, .strip .slip { left: 5px; bottom: 5px; max-width: calc(100% - 10px); font-size: 15px; padding: .5em .6em .45em } .strip .slip { left: 10px; bottom: 11px; max-width: calc(100% - 20px) } }
+@media (max-width: 1099px) { .wall li:not(.large) .slip { left: 4px; bottom: 4px; max-width: calc(100% - 8px); font-size: 14.5px; padding: .45em .55em .4em } .wall li.high:not(.large) .slip { bottom: auto; top: 4px } }
+@media (max-width: 599px) { .strip .slip { font-size: 15px; padding: .5em .6em .45em } .strip .slip { left: 10px; bottom: 11px; max-width: calc(100% - 20px) } }
 .wall a:hover .slip { color: var(--bone) } .wall a:hover .slip::before { background: var(--red) }
 .js .more:not(.open) { display: none }
+.js .more.open { padding-bottom: var(--gap) }
 .all { text-align: center; padding: clamp(28px, 3vw, 44px) var(--gut) var(--gap) }
 html:not(.js) .all { visibility: hidden; padding-top: 0 }
 .all .slip { font-size: clamp(24px, 1.8vw, 30px) }
@@ -152,7 +174,7 @@ html:not(.js) .all { visibility: hidden; padding-top: 0 }
 .dates h2 .big, .book h2 .big { width: auto; height: clamp(46px, 4.7vw, 74px); max-width: 100% }
 .stops { margin-top: 26px }
 .stops li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 18px 0 20px; position: relative }
-.stops li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: currentColor; opacity: .5; -webkit-mask: var(--line-1) 0 0/100% 100%; mask: var(--line-1) 0 0/100% 100% }
+.stops li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: currentColor; opacity: .5; -webkit-mask: var(--line-1) 0 0/100% 100%; mask: var(--line-1) 0 0/100% 100% }
 .stops li:nth-child(even)::after { -webkit-mask-image: var(--line-2); mask-image: var(--line-2) }
 .stops h3 { font-size: clamp(42px, 3.9vw, 60px); line-height: .95 }
 .stops .when { grid-column: 1 }
@@ -171,14 +193,14 @@ html:not(.js) .all { visibility: hidden; padding-top: 0 }
 .wait { margin-top: 24px; font-size: 22px; line-height: 1.15; text-wrap: balance }
 
 .book label { display: block; cursor: text }
-.dedicate { display: block; width: 100%; margin-top: 8px; border: 0; border-bottom: 8px solid var(--black); border-radius: 0; background: none; padding: 0 0 .04em; font: 400 clamp(46px, 4.7vw, 76px)/1.05 var(--cut); text-transform: uppercase; color: var(--red) }
+.dedicate { display: block; width: 100%; margin-top: 8px; border: 0; border-bottom: 3px solid var(--black); border-radius: 0; background: none; padding: 0 0 .04em; font: 400 clamp(46px, 4.7vw, 76px)/1.05 var(--cut); text-transform: uppercase; color: var(--red) }
 .dedicate::placeholder { color: var(--red); opacity: .55 }
 .dedicate:focus-visible { outline: 0; border-color: var(--red) }
 .lead { margin-top: 16px; max-width: 34em }
 .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; margin-top: 24px }
 .slots .all { grid-column: 1 / -1; padding: 0; text-align: left }
 .slots label { font: 400 23px/1 var(--cut); text-transform: uppercase; min-width: 0 }
-.slots input, .slots select, .slots textarea { display: block; width: 100%; margin-top: 7px; font: 400 19px/1.35 Worn, Georgia, serif; text-transform: none; border: 0; border-bottom: 4px solid var(--black); border-radius: 0; background: #fff9; padding: 9px 11px; min-height: 50px }
+.slots input, .slots select, .slots textarea { display: block; width: 100%; margin-top: 7px; font: 400 19px/1.35 Worn, Georgia, serif; text-transform: none; border: 0; border-bottom: 2px solid var(--black); border-radius: 0; background: #fff9; padding: 9px 11px; min-height: 50px }
 .slots textarea { resize: vertical }
 .slots ::placeholder { color: #6a5d55; opacity: 1 }
 .slots :focus-visible { outline: 0; border-color: var(--red); background: #fff }
@@ -204,7 +226,7 @@ html:not(.js) .all { visibility: hidden; padding-top: 0 }
 .bio h3 { font-size: 25px; margin-bottom: -10px }
 .strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; align-content: center }
 .strip figure { position: relative }
-.strip img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border: 7px solid var(--bone) }
+.strip img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border: 5px solid var(--bone) }
 .strip figure:nth-child(4n + 1), .strip figure:nth-child(4n) { transform: rotate(-1.3deg) } .strip figure:nth-child(4n + 2), .strip figure:nth-child(4n + 3) { transform: rotate(1.1deg) }
 .strip .slip { position: absolute; left: 12px; bottom: 14px; max-width: calc(100% - 24px); font-size: clamp(17px, 1.3vw, 21px) }
 @media (min-width: 900px) { .about { grid-template-columns: 1fr minmax(0, 46%); gap: 5vw } }

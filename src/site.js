@@ -55,15 +55,16 @@
     return { sheet, cv, draw, load, again: (z = zoom) => { zoom = z; draw(at, true) }, level: [level[0] / 1000, level[1] / h, level[2] / 1000, level[3] / h, level[4]] }
   }
 
-  /* ---------- Two drawings. Each plays once by itself when it comes into view, and always finishes ---------- */
+  /* ---------- The drawings. Each plays once by itself when it comes into view, and always finishes ---------- */
 
   const acts = []
-  const play = (el, act, ms) => {
+  const play = (el, act, ms, wait = 0) => {
     acts.push(act)
     act.draw(act.now = 0)
     const start = () => {
-      const t0 = performance.now()
-      const step = (t) => { act.draw(act.now = clamp((t - t0) / ms)); if (act.now < 1) requestAnimationFrame(step) }
+      act.again()          // it may have been hidden when it was first measured
+      const t0 = performance.now() + wait
+      const step = (t) => { act.draw(act.now = clamp((t - t0) / ms)); if (act.now < 1) requestAnimationFrame(step); else el.classList.add('done') }
       requestAnimationFrame(step)
     }
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); act.load() } }, { rootMargin: '120% 0px' })
@@ -74,18 +75,19 @@
 
   // a line of writing fills the screen as it is written, level, as on the card. Then the view turns and pulls back, and it is on somebody's arm
   const scene = (el, ink) => {
-    const hold = $('.hold', el), cam = $('.cam', el), img = $('img', cam), two = $('.two', el), line = pen(el.dataset.ink, ink)
+    const hold = $('.hold', el), cam = $('.cam', el), img = $('img', cam), two = $('.two', el), tile = 'px' in el.dataset, line = pen(el.dataset.ink, ink)
     cam.append(line.sheet)
     const [cx, cy, iw, ih, turn] = line.level
     let W, H, w, h, far, close, part, home
     const size = () => {
       W = hold.clientWidth; H = hold.clientHeight; w = cam.offsetWidth; h = cam.offsetHeight
       const inside = (room, all, c) => all < room ? (room - all) / 2 : clamp(room / 2 - c * all, room - all, 0)
-      home = [inside(W, w, cx), inside(H, h, +el.dataset.show)]
+      home = tile ? [(W - w) * el.dataset.px, (H - h) * el.dataset.py] : [inside(W, w, cx), inside(H, h, +el.dataset.show)]
       far = Math.max(1, Math.min(W * (W < 800 ? .9 : .84) / (iw * w), H * .56 / (ih * h)))
+      if (tile) far = Math.min(far, 1.45)          // the line stays fine
       // a long line on a narrow screen: come in close and follow the pen
       close = Math.min(H * .12 / (ih * h), far * 2)
-      if (close < far * 1.2) close = far
+      if (tile || close < far * 1.2) close = far
       part = Math.min(1, W * .9 / (iw * w * close))
       cam.style.left = cam.style.top = 0
       line.again(close)
@@ -107,6 +109,7 @@
         img.style.webkitMaskPosition = img.style.maskPosition = `${cx * w - across / 2}px ${cy * h - across / 2}px`
       } else img.style.webkitMaskImage = img.style.maskImage = 'none'
       line.sheet.style.opacity = 1 - ease(clamp((p - .76) / .1))
+      if (!two) return
       const slap = clamp((p - .86) / .035)
       two.style.opacity = slap
       two.style.scale = 1.25 - .25 * slap
@@ -124,10 +127,19 @@
     return { draw: line.draw, again: line.again, load: line.load }
   }
 
+  // headlines are drawn as you reach them
+  const heads = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { heads.unobserve(e.target); e.target.classList.add('go') } }), { rootMargin: '0px 0px -6% 0px' })
+  $$('.big').forEach((e) => heads.observe(e))
+  // once drawn, a headline is a plain drawing, with nothing left to repaint
+  const whole = (rect) => rect.closest('.big').querySelector('g').removeAttribute('mask')
+  document.addEventListener('animationend', (e) => { if (e.animationName === 'whole') whole(e.target) })
+  document.getAnimations?.().forEach((a) => { if (a.animationName === 'whole' && a.playState === 'finished') whole(a.effect.target) })
+
   let wide = innerWidth
   addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; for (const a of acts) a.again() })
-  if (!still) fetch(window.INK).then((r) => r.json()).then((ink) => {
+  if (!still) fetch(window.INK, { signal: AbortSignal.timeout?.(8000) }).then((r) => r.json()).then((ink) => {
     for (const el of $$('.scene')) play(el, scene(el, ink[el.dataset.ink]), 3200)
+    for (const wall of $$('.wall')) $$('[data-ink]', wall).forEach((el, i) => play(el, scene(el, ink[el.dataset.ink]), el.parentElement.matches('.large') ? 3000 : 2400, i * 160))
     for (const el of $$('[data-drawn]')) play(el, margin(el, ink[el.dataset.drawn]), 1500)
   }).catch(() => root.classList.remove('moves'))
 

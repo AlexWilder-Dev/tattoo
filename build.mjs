@@ -23,8 +23,10 @@ const prints = json('content/prints.json')
 const letters = json('content/letters.json')
 
 // Stop here rather than publish a page with a hole in it
-const drawn = [work.scene, { id: 'hands' }]
-for (const p of [work.scene, ...work.handwriting, ...work.pictures, ...work.more]) {
+const tiles = [...work.handwriting, ...work.pictures, ...work.more]
+const drawn = [work.scene, ...tiles.filter((t) => traces[t.id])]
+if (!drawn.some((d) => d.id === 'hands')) drawn.push({ id: 'hands' })
+for (const p of [work.scene, ...tiles]) {
   if (!images[p.id]) throw new Error(`${p.id}: no image. Run python3 tools/images.py`)
   if (!p.alt || !(p.from || p.words)) throw new Error(`${p.id}: needs alt, and who it is from, in content/work.json`)
 }
@@ -52,6 +54,6 @@ cpSync(at('public'), at('dist'), { recursive: true })
 writeFileSync(at('dist/site.css'), css)
 writeFileSync(at('dist/site.js'), js)
 writeFileSync(at('dist/ink.json'), ink)
-writeFileSync(at('dist/index.html'), page({ site, dates, work, images, prints, letters, lips, url, demo, v: { css: stamp(css), js: stamp(js), ink: stamp(ink) } }))
+writeFileSync(at('dist/index.html'), page({ site, dates, work, images, prints, letters, lips, traced: new Set(drawn.map((d) => d.id)), url, demo, v: { css: stamp(css), js: stamp(js), ink: stamp(ink) } }))
 writeFileSync(at('dist/robots.txt'), 'User-agent: *\nAllow: /\n')
 console.log(`Built dist/ for ${url}`)

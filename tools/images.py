@@ -144,7 +144,7 @@ if __name__ == '__main__':
     made = root / 'content/images.json'
     if not only:
         for f in out.glob('*.*'):
-            if not f.name.startswith(('ink-', 'print-', 'press', 'edge', 'wear', 'wash')): f.unlink()
+            if not f.name.startswith(('ink-', 'print-', 'press', 'edge', 'wash')): f.unlink()
     jobs = [(p['id'], p['photo'][:-4], p['crop']) for p in json.loads((root / 'content/pieces.json').read_text())]
     jobs += [(n, f, c) for n, (f, c) in PHOTOS.items()]
     sizes = json.loads(made.read_text()) if only else {}

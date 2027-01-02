@@ -11,8 +11,9 @@ const json = (f) => JSON.parse(readFileSync(new URL(`../content/${f}.json`, impo
 const uri = (f, type = 'image/webp') => `data:${type};base64,${readFileSync(new URL(f, root)).toString('base64')}`
 const lips = json('lips'), letters = json('letters')
 const big = (text, style) => {
-  const wide = [...text].reduce((n, c) => n + letters.wide[c], 0)
-  return `<svg class="big" style="${style}" viewBox="2 -26 ${wide - 4} ${letters.cap + 52}" preserveAspectRatio="none"><text y="${letters.cap}" textLength="${wide}">${text}</text></svg>`
+  let x = 0, shapes = ''
+  for (const c of text) { if (letters.shape[c]) shapes += `<path transform="translate(${x})" d="${letters.shape[c]}"/>`; x += letters.wide[c] }
+  return `<svg class="big" style="${style}" viewBox="2 -26 ${x - 4} ${letters.cap + 52}" preserveAspectRatio="none">${shapes}</svg>`
 }
 
 const [x, y, w, h] = lips.viewBox.split(' ').map(Number)
@@ -25,7 +26,7 @@ writeFileSync(new URL('favicon.svg', root), icon)
 const browser = await chromium.launch()
 const shot = async (width, height, html, file, opts = {}) => {
   const page = await browser.newPage({ viewport: { width, height } })
-  await page.setContent(`<style>@font-face { font-family: Cut; src: url(${uri('fonts/Londrina-900.woff2', 'font/woff2')}) } * { margin: 0; box-sizing: border-box } svg { display: block } body { width: ${width}px; height: ${height}px; overflow: hidden; position: relative }</style>${html}`)
+  await page.setContent(`<style>@font-face { font-family: Cut; src: url(${uri('fonts/Londrina-300.woff2', 'font/woff2')}) } * { margin: 0; box-sizing: border-box } svg { display: block } body { width: ${width}px; height: ${height}px; overflow: hidden; position: relative }</style>${html}`)
   await page.evaluate(() => Promise.all([document.fonts.load('40px Cut'), ...[...document.images].map((i) => i.decode())]))
   await page.waitForTimeout(200)
   await page.screenshot({ path: new URL(file, root).pathname, ...opts })
@@ -35,7 +36,7 @@ const shot = async (width, height, html, file, opts = {}) => {
 await Promise.all([
   shot(1200, 630, `<style>
     body { background: url(${uri('img/press.webp')}) 0 0/320px #b80c35 }
-    .big { position: absolute; left: 36px; width: 668px; height: 196px; fill: #f7f1e8; font: 400 1000px Cut; mask: url(${uri('img/wear.webp')}) 0 0/460px }
+    .big { position: absolute; left: 36px; width: 668px; height: 196px; fill: #f7f1e8 }
     img { position: absolute; left: 682px; top: 34px; width: 500px }
     p { position: absolute; left: 36px; top: 478px; font: 400 54px/1.04 Cut; text-transform: uppercase; color: #f7f1e8 }
   </style>

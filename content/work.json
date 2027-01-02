@@ -1,27 +1,27 @@
 {
-  "scene": {"id": "loveyou", "field": "red", "show": 0.67, "level": [633.9, 595.6, 415.4, 134.6, -117.1], "words": "her husband", "alt": "“Love you xx” tattooed on the forearm, next to the scrap of paper her husband wrote it on."},
+  "scene": {"id": "loveyou", "field": "skin", "show": 0.67, "level": [633.9, 595.6, 415.4, 134.6, -117.1], "words": "her husband", "alt": "“Love you xx” tattooed on the forearm, next to the scrap of paper her husband wrote it on."},
   "handwriting": [
-    {"id": "champagne", "from": "Written by her grandma", "alt": "“The champagne is on me.” tattooed along a forearm, above the note it was copied from, signed “Love from Grandma”.", "big": true},
-    {"id": "pook", "from": "Written by her dad", "alt": "“My special Pookie, love you xxxx” in capitals on the forearm, beside the card from her dad.", "at": "100% 50%"},
-    {"id": "thankyou", "from": "Written by her mum", "alt": "“Thank you. x” tattooed on the arm, beside the card it came from, which is decorated with pressed flowers.", "at": "100% 50%"},
-    {"id": "fondest", "from": "Written by her grandma", "alt": "“Fondest love,” tattooed above the elbow, copied from the birthday card from her grandma that lies open beside the arm."},
-    {"id": "seeyou", "from": "Written by her dad", "alt": "“See you soon.” tattooed on a forearm, with the postcard from her dad that it was copied from held above it."}
+    {"id": "champagne", "from": "Written by her grandma", "alt": "“The champagne is on me.” tattooed along a forearm, above the note it was copied from, signed “Love from Grandma”.", "big": true, "level": [471.0, 353.2, 775.0, 98.5, -17.5]},
+    {"id": "pook", "high": true, "from": "Written by her dad", "alt": "“My special Pookie, love you xxxx” in capitals on the forearm, beside the card from her dad.", "at": "100% 50%", "level": [756.2, 594.0, 388.5, 202.3, -5.0]},
+    {"id": "thankyou", "from": "Written by her mum", "alt": "“Thank you. x” tattooed on the arm, beside the card it came from, which is decorated with pressed flowers.", "at": "100% 50%", "level": [772.4, 327.9, 274.4, 133.9, -4.6]},
+    {"id": "fondest", "from": "Written by her grandma", "alt": "“Fondest love,” tattooed above the elbow, copied from the birthday card from her grandma that lies open beside the arm.", "level": [355.2, 365.0, 375.6, 71.1, -15.5]},
+    {"id": "seeyou", "from": "Written by her dad", "alt": "“See you soon.” tattooed on a forearm, with the postcard from her dad that it was copied from held above it.", "level": [470.5, 402.6, 410.0, 122.2, 14.9]}
   ],
   "pictures": [
-    {"id": "hug", "from": "Her and her grandmother", "alt": "A fine line tattoo of a young woman and her grandmother, cheek to cheek, the older woman’s hand resting on her arm.", "at": "50% 8%"},
+    {"id": "hug", "from": "With her grandmother", "alt": "A fine line tattoo of a young woman and her grandmother, cheek to cheek, the older woman’s hand resting on her arm.", "at": "50% 8%"},
     {"id": "mum", "from": "Her mum, and her favourite flower", "alt": "A tattoo of a woman’s face, her eyes and hair made of peonies."},
     {"id": "dog", "from": "In memory of her dog", "alt": "A line drawing of a spaniel on a forearm, with the photo of the dog held beside it on a phone.", "big": true, "at": "25% 50%"},
     {"id": "horse", "from": "In memory of her horse", "alt": "A line drawing of a horse’s head on a forearm, next to the phone photo it was drawn from.", "at": "100% 50%"},
-    {"id": "matilda", "from": "In memory of her childhood", "alt": "Matilda carrying her books, tattooed beside an old copy of the Roald Dahl novel.", "at": "65% 50%"}
+    {"id": "lily", "from": "For love, joy and grief", "alt": "A lily on a long stem, tattooed in fine line.", "at": "50% 35%"}
   ],
   "more": [
-    {"id": "moon", "from": "Written by her mum", "alt": "“To the moon and back.” running down a freckled upper arm."},
+    {"id": "moon", "from": "Written by her mum", "alt": "“To the moon and back.” running down a freckled upper arm.", "level": [487.4, 469.9, 655.0, 77.8, -74.0]},
     {"id": "hands", "from": "Her niece and herself", "alt": "A small hand holding on to an adult’s finger, tattooed in fine line on a forearm.", "at": "60% 50%"},
-    {"id": "lily", "from": "Purity, love, joy, femininity, energy, grief", "alt": "A lily on a long stem, tattooed in fine line.", "at": "50% 35%"},
+    {"id": "matilda", "from": "In memory of her childhood", "alt": "Matilda carrying her books, tattooed beside an old copy of the Roald Dahl novel.", "at": "65% 50%"},
     {"id": "teddy", "from": "Her teddy bear", "alt": "A teddy bear tattooed in loose line on a forearm.", "at": "50% 10%"},
-    {"id": "riding", "from": "Her and her dad, and his handwriting", "alt": "A rider on a horse with her dad walking alongside, with a line of his handwriting underneath.", "at": "50% 80%"},
+    {"id": "riding", "high": true, "from": "Her and her dad, and his handwriting", "alt": "A rider on a horse with her dad walking alongside, with a line of his handwriting underneath.", "at": "50% 80%"},
     {"id": "cat", "from": "In memory of her cat", "alt": "A tabby cat and a rose tattooed on a forearm.", "at": "50% 55%"},
-    {"id": "fun", "from": "Written by a loved one", "alt": "“fun, love and adventure x” tattooed in tiny handwriting along the ribs.", "at": "70% 50%"},
+    {"id": "fun", "from": "Written by a loved one", "alt": "“fun, love and adventure x” tattooed in tiny handwriting along the ribs.", "at": "70% 50%", "level": [600.0, 338.6, 573.9, 58.9, -3.0]},
     {"id": "amour", "from": "Amour, in red ink", "alt": "“Amour” tattooed in red script across the inside of a wrist."}
   ],
   "sketches": [

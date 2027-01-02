@@ -3,17 +3,32 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export const STATUS = { full: 'Fully booked', open: 'Booking open', dated: 'Dates set', soon: 'Coming soon' }
 const ASK = { full: 'Join the waiting list', open: 'Book a place', dated: 'Ask for a place', soon: 'Put my name down' }
 
-export const page = ({ site, dates, work, images, prints, letters, lips, url, demo, v }) => {
+export const page = ({ site, dates, work, images, prints, letters, lips, traced, url, demo, v }) => {
   const title = 'Terrie Titouu Tattoo | Handwriting and fine line tattoos, London'
   const description = 'Tattoo artist in London and abroad. Bring a card, a note or a photo of someone you love, and we’ll draw your tattoo together. Handwriting and fine line, in vegan ink.'
   const ogDescription = 'Bring a card, a note or a photo of someone you love, and we’ll draw your tattoo together.'
   const ogAlt = 'A red poster with the words “Guide me. I draw.” and Terrie Titouu, smiling, printed in black ink. Handwriting and fine line tattoos, London.'
 
-  // a line of poster letters, as wide as whatever it is put in. tall: how far the letters are stretched upwards
-  const width = (text) => [...text].reduce((n, c) => n + (letters.wide[c] ?? 480), 0)
-  const big = (text, tall = 1) => {
-    const wide = width(text)
-    return `<svg class="big" viewBox="2 -26 ${wide - 4} ${letters.cap + 52}" preserveAspectRatio="none" style="--r:${(wide / (letters.cap + 52) / tall).toFixed(3)}" aria-hidden="true" focusable="false"><text y="${letters.cap}" textLength="${wide}">${esc(text)}</text></svg>`
+  // a headline, as a drawing: the letters, and the line down the middle of each that uncovers them, stroke by stroke
+  let made = 0
+  const big = (text, tall = 1, takes = .9, after = 0) => {
+    const wide = [...text].reduce((n, c) => n + letters.wide[c], 0), id = `w${++made}`
+    let x = 0, shapes = '', pen = []
+    for (const c of text) {
+      if (letters.shape[c]) {
+        shapes += `<path transform="translate(${x})" d="${letters.shape[c]}"/>`
+        for (const [d, long] of letters.line[c]) pen.push([x, d, long])
+      }
+      x += letters.wide[c]
+    }
+    const all = pen.reduce((n, s) => n + s[2], 0)
+    let run = 0
+    const lines = pen.map(([x, d, long]) => {
+      const t = `<path transform="translate(${x})" d="${d}" pathLength="1" style="--d:${(after + run / all * takes * .86).toFixed(2)}s;--t:${Math.max(.1, long / all * takes * 1.5).toFixed(2)}s"/>`
+      run += long
+      return t
+    }).join('')
+    return `<svg class="big" viewBox="2 -26 ${wide - 4} ${letters.cap + 52}"${tall > 1 ? ' preserveAspectRatio="none"' : ''} style="--r:${(wide / (letters.cap + 52) / tall).toFixed(3)}" aria-hidden="true" focusable="false"><mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-90" width="${wide + 120}" height="${letters.cap + 180}">${lines}<rect x="-60" y="-90" width="${wide + 120}" height="${letters.cap + 180}" style="--d:${(after + takes * 1.1).toFixed(2)}s"/></mask><g mask="url(#${id})">${shapes}</g></svg>`
   }
   const picture = (id, sizes, alt, extra = 'loading="lazy"') => {
     const i = images[id]
@@ -34,8 +49,11 @@ export const page = ({ site, dates, work, images, prints, letters, lips, url, de
     </div>
   </figure>`
 
-  const tile = (t) => `
-    <li${t.big ? ' class="large"' : ''}><a href="${full(t.id)}" data-open data-credit="${esc(t.from)}">${picture(t.id, t.big ? '(min-width: 800px) 50vw, 100vw' : '(min-width: 800px) 25vw, 50vw', t.alt, `loading="lazy"${t.at ? ` style="object-position: ${t.at}"` : ''}`)}<span class="slip">${esc(t.from)}</span></a></li>`
+  const tile = (t) => {
+    const r = ratio(t.id), [px, py] = (t.at || '50% 50%').split(' ').map((n) => parseFloat(n) / 100), grow = Math.max(1, r)
+    return `
+    <li${t.big ? ' class="large"' : t.high ? ' class="high"' : ''}><a href="${full(t.id)}" data-open data-credit="${esc(t.from)}"${traced.has(t.id) ? ` data-ink="${t.id}"` : ''} data-px="${px}" data-py="${py}" style="--r:${r};--px:${px};--py:${py}"><span class="hold"><span class="cam">${picture(t.id, t.big ? `(min-width: 800px) ${Math.round(48 * grow)}vw, ${Math.round(94 * grow)}vw` : `(min-width: 800px) ${Math.round(24 * grow)}vw, ${Math.round(47 * grow)}vw`, t.alt)}</span></span><span class="slip">${esc(t.from)}</span></a></li>`
+  }
 
   const stop = (s) => `
     <li data-place="${esc(s.place)}" data-status="${s.status}"${s.from ? ` data-from="${s.from}"` : ''}${s.to ? ` data-to="${s.to}"` : ''}>
@@ -80,7 +98,7 @@ ${demo ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" h
 <link rel="icon" href="${url}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${url}favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${url}apple-touch-icon.png">
-<link rel="preload" href="fonts/Londrina-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Londrina-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Averia-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?${v.css}">
 <script>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('moves')</script>
@@ -100,7 +118,7 @@ ${demo ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" h
 
 <main id="top">
 <section class="poster red" aria-labelledby="poster-h">
-  <h1 id="poster-h"><span class="sr">Guide me. I draw.</span>${big('GUIDE ME.', 1.5)}${big('I DRAW.', 1.5)}</h1>
+  <h1 id="poster-h"><span class="sr">Guide me. I draw.</span>${big('GUIDE ME.', 1.5, .9, .1)}${big('I DRAW.', 1.5, .7, .8)}</h1>
   <div class="her" role="img" aria-label="Terrie, printed in black ink on red like a poster: big dark curls, a wide smile, chin on hand, and small red tattoos down one arm.">
     ${['skin', 'black'].map((i) => `<img class="lay-${i}" src="img/print-${i}-1600.webp" srcset="img/print-${i}-900.webp 900w, img/print-${i}-1600.webp 1600w" sizes="(min-width: 800px) max(50vw, 74vh), 120vw" width="${prints.print.w}" height="${prints.print.h}" alt="" fetchpriority="high">`).join('\n    ')}
   </div>
@@ -132,7 +150,7 @@ ${demo ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" h
 
 <section class="guide skin" id="how" aria-labelledby="guide-h">
   <header>
-    <h2 id="guide-h"><span class="sr">We draw it together</span>${big('WE DRAW IT')}${big('TOGETHER')}</h2>
+    <h2 id="guide-h"><span class="sr">We draw it together</span>${big('WE DRAW IT', 1, .6)}${big('TOGETHER', 1, .6, .5)}</h2>
     <div class="hands" data-drawn="hands" aria-hidden="true"><img src="img/ink-hands.webp" alt="" loading="lazy" decoding="async"></div>
   </header>
   <ol class="how">
@@ -219,7 +237,7 @@ ${demo ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" h
 </dialog>
 
 <script>window.INK = 'ink.json?${v.ink}'</script>
-<script src="site.js?${v.js}" defer></script>
+<script src="site.js?${v.js}" defer onerror="document.documentElement.classList.remove('moves')"></script>
 </body>
 </html>
 `

@@ -6,7 +6,6 @@
 public/img/print-skin-N.webp   the first ink: skin, in Terrie's own skin tone, with the teeth left paper white
 public/img/print-black-N.webp  the second ink: black, from the same photograph
                                The red tattoos and the lips are holes in both, so the red paper shows through
-public/img/wear.webp           where a big letter did not quite take the ink, used as a mask
 public/img/press.webp          the slight unevenness of a flat printed colour, laid over it
 public/img/edge.webp           the edge of a printed sheet, used as a mask
 public/img/wash.webp           a blot of water, which the photographs soak through
@@ -126,8 +125,7 @@ def noise(rng, h, w, size):
 
 def surfaces():
     rng = np.random.default_rng(12)
-    v = noise(rng, 1000, 1000, 1) * .75 + noise(rng, 1000, 1000, 4) * .5 + noise(rng, 1000, 1000, 70) * .75
-    save('wear.webp', (0, 0, 0), np.clip((v + 2.75) / .3, 0, 1), 60)
+    rng.normal(size=3_000_000)          # spent on a texture that is gone. Without this the paper would come out different
     v = noise(rng, 320, 320, 1.3) * .8 + noise(rng, 320, 320, 4) * .4
     a = (np.clip(np.abs(v) * .016, 0, .05) * 100).round() / 100
     rgb = np.where(v[..., None] > 0, 255., 0.)
