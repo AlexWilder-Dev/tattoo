@@ -24,11 +24,11 @@ const letters = json('content/letters.json')
 
 // Stop here rather than publish a page with a hole in it
 const drawn = [...work.scenes, work.picture, { id: 'hands' }]
-for (const p of [...work.scenes, work.picture, ...work.tracks, ...work.wall]) {
+for (const p of [...work.scenes, work.picture, ...work.notes, ...work.wall]) {
   if (!images[p.id]) throw new Error(`${p.id}: no image. Run python3 tools/images.py`)
   if (!p.alt || !(p.from || p.words)) throw new Error(`${p.id}: needs alt, and who it is from, in content/work.json`)
 }
-for (const t of work.tracks) if (!prints[`hit-${t.id}`]) throw new Error(`${t.id}: run python3 tools/poster.py`)
+for (const t of work.notes) if (!prints[`hit-${t.id}`]) throw new Error(`${t.id}: run python3 tools/poster.py`)
 for (const [id] of work.sketches) if (!existsSync(at(`public/img/${id}.webp`))) throw new Error(`${id}: no sketch image`)
 for (const s of dates.stops) {
   if (!['full', 'open', 'dated', 'soon'].includes(s.status)) throw new Error(`${s.place}: unknown status "${s.status}"`)

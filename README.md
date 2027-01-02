@@ -8,9 +8,9 @@ Plain static HTML, CSS and one script, built from a few content files. No framew
 
 ## The idea
 
-Terrie is the headline act, and the songs are love notes.
+**Guide me, I draw.** Those are Terrie's words, and they are the whole business: people bring somebody's handwriting or a picture, and it is drawn with them and tattooed.
 
-It comes from Terrie: a lips-and-lightning logo like a band's, sketches of rock stars, band members in the chair, tour dates, and "Gaga" and "A head full of dreams" tattooed on Terrie's own arms. So the site is a **gig poster**, loud and hand-printed, and the tattoos inside it are quiet.
+It is set as a loud, hand-printed **poster**, with the quiet, tender tattoos inside it. The look does the shouting. **The words stay plain**, so nobody has to work out what Terrie does. An earlier version called the sections Side A, the tour and merch, and it made a tattoo artist sound like a band.
 
 - **Three inks:** red, black and Terrie's own skin tone, on cream paper. Big flat colour, a little uneven, like a screen print.
 - **The poster is printed in front of you.** Letters, then skin, then black. The red tattoos and red lips are not drawn: they are gaps where the red paper shows through.
@@ -18,16 +18,16 @@ It comes from Terrie: a lips-and-lightning logo like a band's, sketches of rock 
 - **Londrina Solid** for the headlines, which look cut out of paper with a knife, close to the "A head full of dreams" on Terrie's arm. **Averia Serif Libre**, soft as worn metal type, for reading.
 - Only Terrie's own photographs, sketches and words.
 
-## The running order
+## The order of the page
 
-1. **The poster**: Love hurts. "But my clients say I'm one of the softest."
-2. **Side A**: handwriting. Credits read like a record: words by her grandma, ink by Terrie.
-3. **Side B**: tattoos from a picture.
-4. **Guide me. I draw.**: how a session works, then Terrie's own greatest hits.
-5. **On the guest list**: the well-known clients.
-6. **The Love Hurts tour**: set out like the back of the shirt, with what is open and what is full.
-7. **This one's for...**: booking is a dedication. It becomes an email to Terrie.
-8. **Merch**: the sketches and the bags. Then the encore.
+1. **Guide me. I draw.** Handwriting and fine line tattoos, drawn with you.
+2. **Handwriting**: who wrote it, then the arm it is on. Written by her grandma, tattooed by Terrie.
+3. **Pictures**: tattoos made from a photo or a drawing.
+4. **We draw it together**: how a session works, then who Terrie is.
+5. **Clients you may know.**
+6. **Where I'll be**: cities and dates, with what is open and what is full.
+7. **My tattoo is for...**: the booking form. It becomes an email to Terrie.
+8. **Sketches**, and the bags.
 
 Motion is off for visitors who prefer less of it. Without JavaScript the page is complete, minus the writing and the form's checks.
 
@@ -44,7 +44,7 @@ Add `?now=2027-02-20` to the address to see the page on another date.
 
 - **Dates**: `content/dates.json`. `status` is `open`, `full`, `dated` or `soon`. A stop drops off by itself after its `to` date.
 - **Email, Instagram, names**: `content/site.json`.
-- **Tattoos and captions**: `content/work.json`. `scenes` fill the screen one at a time, `tracks` is the list of handwriting, `picture` and `wall` are Side B. `field` is the colour behind a scene.
+- **Tattoos and captions**: `content/work.json`. `scenes` fill the screen one at a time, `notes` is the list of handwriting, `picture` and `wall` are the Pictures section. `field` is the colour behind a scene.
 - **How long each scene is held**: `320svh` after `.moves .scene` in `src/site.css`. Smaller is quicker.
 - **The poster print, the worn letters and the level handwriting**: `python3 tools/poster.py`. **Rules and strips of paper**: `src/hand.mjs`.
 - **Typefaces**: `python3 tools/type.py`, which also measures the letters so a headline can fill its line.
@@ -65,7 +65,7 @@ Where every fact came from is in [`research/notes.md`](research/notes.md). To co
 - clients are happy for their photographs and private notes to be shown, the well-known ones included
 - the tour dates, and whether Abidjan is open for booking
 - who is in each sketch
-- the words on the page that are ours: "The Love Hurts tour", "My own greatest hits", "On the guest list"
+- the headings on the page, which are ours apart from "Guide me. I draw."
 - what the tattoos on Terrie's own arms say, which we read from a photograph
 - whether an email with photos attached is the right way to take bookings, or a form that takes uploads, like the current one, is better
 - the original, full-size photographs, above all the champagne arm, which fills the screen: the one on the current site is only 828 pixels wide

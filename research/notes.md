@@ -35,8 +35,8 @@ Everything here was checked on 1 January 2027. "Confirmed" means Terrie says it 
 | "Nearly Weds" podcast | The show's name is on the photograph | Yes |
 | Life story, "It's not just my design; it's theirs, too." | CanvasRebel interview | Ask |
 | Sketches at A3 or on a bag, price by email | Shop page | Yes |
-| "Love hurts, but my clients say I'm one of the softest" | "One of the softest" is from the My Approach page. "Love hurts" is ours | Ask |
-| "The Love Hurts tour", "My own greatest hits", "On the guest list" | Ours, for the pitch | Ask |
+| "Guide me. I draw." | From "You guide me, I draw" on the My Approach page, shortened | Confirmed |
+| Section headings, "drawn with you", "My tattoo is for" | Ours, for the pitch | Ask |
 | Terrie's own tattoos: lips and bolt, Gaga, "A head full of dreams" | **Read by eye** from the portrait on their site | Ask |
 | Names of the people in the sketches | **Identified by eye** | Ask |
 | Prices, studio address | **None shown.** Neither is published | Needed |
@@ -52,12 +52,13 @@ All from Terrie's own site, saved in `photos/` with location and camera data rem
 ## Design reasoning
 
 - **Why it was started again.** The first versions kept Terrie's own page order and headings and improved how they looked. They were a better version of a site Terrie made. This one starts from who Terrie is.
-- **The thread is music.** It was in the material all along: a logo like a band's, sketches of Bowie, Amy, Hendrix and Freddie, The Vamps and Alexandra Burke as clients, a "tour", and Gaga and a Coldplay album title on Terrie's own arms.
-- **Loud outside, soft inside.** The work is love letters in tiny handwriting. Setting it quietly makes it look like every other fine line artist. Put inside a loud poster, the softness is the surprise. That is also Terrie's own line: tattoos hurt, and clients say this hand is one of the softest.
+- **Say what Terrie does.** The second version was called "Love Hurts" and ran the music idea through every heading: Side A, guest list, tour, merch. It was fun and it explained the wrong thing. The poster look stayed, and the words went back to what a visitor needs: handwriting, pictures, how it works, where, book.
+- **The look still comes from Terrie.** A lips-and-lightning logo, sketches of Bowie, Amy, Hendrix and Freddie, and Gaga and a Coldplay album title on Terrie's own arms. That is why it is a screen-printed poster and not a quiet white gallery.
+- **Loud outside, soft inside.** The work is love letters in tiny handwriting. Setting it quietly makes it look like every other fine line artist. Put inside a loud poster, the softness is the surprise.
 - **The print.** Made from Terrie's portrait as two flat inks, the way a gig poster is pulled. Nothing about face or body is changed. Skin is printed in Terrie's own tone, not paper white. The red tattoos are gaps that let the red paper through.
 - **The handwriting is the real ink.** It is lifted out of each photograph and uncovered along a traced path, so the photograph lands exactly underneath. Four pieces are traced by hand. The automatic trace had dropped the last letters of "Pookie", half a "b" and a full stop, and these are families' own words, so every letter matters.
 - **Type.** Londrina Solid is cut like paper and matches the capitals on Terrie's arm. No script font: real handwriting is the only handwriting here.
-- **Booking is a dedication.** "This one's for" is how a singer introduces a song, and it is the first thing Terrie needs to know. The rest asks for what the current form asks for. One thing the current form does that this does not: it takes picture uploads. Here the visitor attaches them to the email, and the page says so.
+- **Booking starts with a person.** "My tattoo is for..." is the first thing Terrie needs to know and the easiest to answer. The rest asks for what the current form asks for. One thing the current form does that this does not: it takes picture uploads. Here the visitor attaches them to the email, and the page says so.
 - **Photographs.** They come from many phones, so strong colour casts are eased towards each other. Nobody's skin is made lighter or darker, and the tattoos are not retouched.
 
 ## What Terrie most wants from this

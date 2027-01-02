@@ -196,7 +196,7 @@
     next.hidden = false
   }
 
-  /* ---------- Requests ---------- */
+  /* ---------- Booking ---------- */
 
   const letter = $('[data-letter]')
   const f = letter.elements
@@ -219,7 +219,7 @@
     const [y, m, d] = f.born.value.split('-').map(Number)
     const born = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     const more = f.more.value.trim()
-    return `Hello Terrie,\n\nThis one’s for ${f.for.value.trim()}.\n\n${f.story.value.trim()}\n\nWhere: ${f.where.value.trim()}\nWidth: about ${f.size.value.trim()} cm\nCity: ${f.place.value}\n${more ? `\n${more}\n` : ''}\nName: ${f.name.value.trim()}\nDate of birth: ${born}\nEmail: ${f.email.value.trim()}`
+    return `Hello Terrie,\n\nMy tattoo is for ${f.for.value.trim()}.\n\n${f.story.value.trim()}\n\nWhere: ${f.where.value.trim()}\nWidth: about ${f.size.value.trim()} cm\nCity: ${f.place.value}\n${more ? `\n${more}\n` : ''}\nName: ${f.name.value.trim()}\nDate of birth: ${born}\nEmail: ${f.email.value.trim()}`
   }
   letter.addEventListener('submit', (e) => {
     e.preventDefault()
@@ -234,7 +234,7 @@
     const sent = $('[data-sent]')
     sent.hidden = false
     sent.focus({ preventScroll: true })
-    location.href = `mailto:${letter.action.replace(/^mailto:/, '')}?subject=${encodeURIComponent(`This one’s for ${f.for.value.trim()} (${f.place.value})`)}&body=${encodeURIComponent(text())}`
+    location.href = `mailto:${letter.action.replace(/^mailto:/, '')}?subject=${encodeURIComponent(`My tattoo is for ${f.for.value.trim()} (${f.place.value})`)}&body=${encodeURIComponent(text())}`
   })
   letter.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'))
   $('[data-copy]').addEventListener('click', async (e) => {

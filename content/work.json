@@ -4,7 +4,7 @@
     { "id": "loveyou", "field": "red", "show": 0.62, "words": "her husband", "alt": "“Love you xx” tattooed on the forearm, next to the scrap of paper her husband wrote it on." },
     { "id": "pook", "field": "bone", "show": 0.55, "words": "her dad", "alt": "“My special Pookie, love you xxxx” in capitals on the forearm, beside the card from her dad." }
   ],
-  "tracks": [
+  "notes": [
     { "id": "champagne", "says": "The champagne is on me.", "words": "her grandma", "size": 1.05, "alt": "“The champagne is on me.” tattooed along a forearm, above the note it was copied from, signed “Love from Grandma”." },
     { "id": "fondest", "says": "Fondest love,", "words": "her grandma", "size": 0.8, "alt": "“Fondest love,” tattooed above the elbow, copied from the birthday card from her grandma that lies open beside the arm." },
     { "id": "thankyou", "says": "Thank you. x", "words": "her mum", "size": 0.56, "alt": "“Thank you. x” tattooed on the arm, beside the card it came from, which is decorated with pressed flowers." },

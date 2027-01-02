@@ -35,14 +35,13 @@ const shot = async (width, height, html, file, opts = {}) => {
 await Promise.all([
   shot(1200, 630, `<style>
     body { background: url(${uri('img/press.webp')}) 0 0/320px #b80c35 }
-    .big { position: absolute; top: 36px; height: 348px; fill: #f7f1e8; font: 400 1000px Cut; mask: url(${uri('img/wear.webp')}) 0 0/460px }
-    img { position: absolute; left: 332px; top: 52px; width: 500px }
-    p { position: absolute; top: 452px; font: 400 52px/1 Cut; text-transform: uppercase; color: #f7f1e8 }
+    .big { position: absolute; left: 36px; width: 668px; height: 196px; fill: #f7f1e8; font: 400 1000px Cut; mask: url(${uri('img/wear.webp')}) 0 0/460px }
+    img { position: absolute; left: 682px; top: 34px; width: 500px }
+    p { position: absolute; left: 36px; top: 478px; font: 400 54px/1.04 Cut; text-transform: uppercase; color: #f7f1e8 }
   </style>
-  ${big('LOVE', 'left:34px;width:412px')}${big('HURTS', 'right:34px;width:496px')}
+  ${big('GUIDE ME.', 'top:34px')}${big('I DRAW.', 'top:246px')}
   <img src="${uri('img/print-skin-900.webp')}"><img src="${uri('img/print-black-900.webp')}">
-  <p style="left:36px">Terrie<br>Titouu<br>Tattoo</p>
-  <p style="right:36px;text-align:right">Handwriting<br>and fine line.<br>London</p>`, 'og.jpg', { type: 'jpeg', quality: 86 }),
+  <p>Handwriting and fine<br>line tattoos, London</p>`, 'og.jpg', { type: 'jpeg', quality: 86 }),
   shot(180, 180, `<div style="width:180px;background:#b80c35">${tile}</div>`, 'apple-touch-icon.png'),
   shot(32, 32, `<div style="width:32px">${icon}</div>`, 'favicon-32.png', { omitBackground: true }),
 ])

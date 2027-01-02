@@ -64,15 +64,15 @@ for (const w of [320, 360, 390, 768, 1024, 1440, 1920]) jobs.push(visit(`${w}px`
 }))
 
 // the poster prints itself, ends whole, and says who, what and how to book without a scroll
-for (const size of [[1280, 720], [1440, 900], [1920, 1080], [390, 844], [360, 640]]) jobs.push(visit(`poster at ${size.join('x')}`, { size }, async (p, is) => {
+for (const size of [[1280, 720], [1366, 650], [1440, 900], [1920, 1080], [1024, 768], [820, 1180], [390, 844], [360, 640]]) jobs.push(visit(`poster at ${size.join('x')}`, { size }, async (p, is) => {
   await p.waitForTimeout(2600)
   const got = await p.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect(), on = (s) => { const b = r(s); return b.top >= 0 && b.bottom <= innerHeight + 1 && b.left >= -12 && b.right <= innerWidth + 12 }
-    return { running: document.querySelector('.poster').getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished').length, prints: [...document.querySelectorAll('.her img')].every((i) => i.naturalWidth && getComputedStyle(i).clipPath !== 'inset(0px 0px 100%)'), title: on('.poster .big'), soft: on('.soft'), book: on('.top .slip'), bill: on('.bill'), face: r('.her').top < innerHeight * .6 }
+    return { running: document.querySelector('.poster').getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished').length, prints: [...document.querySelectorAll('.her img')].every((i) => i.naturalWidth && getComputedStyle(i).clipPath !== 'inset(0px 0px 100%)'), title: on('.poster .big'), soft: on('.soft'), book: on('.top .slip'), bill: on('.bill'), face: r('.her').top < innerHeight * .6, apart: ['h1', '.soft', '.bill'].every((a, i, all) => all.slice(i + 1).every((b) => { const x = r(a), y = r(b); return x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top })), clear: r('.bill').right <= r('.her').left + r('.her').width * .2 }
   })
   is(!got.running && got.prints, 'both inks are down', got)
   is(got.title && got.soft && got.book && got.face, 'headline, line, face and Book are all in view', got)
-  if (size[0] >= 800) is(got.bill, 'and so is what Terrie does', got)
+  if (size[0] / size[1] > 1.1) { is(got.bill, 'and so is what Terrie does', got); is(got.apart && got.clear, 'and the words have room', got) }
 }))
 
 // each tattoo is written while the screen is held still, finished before the photograph starts, and credited at the end
@@ -134,7 +134,7 @@ for (const [name, opts] of [['reduced motion', { reducedMotion: 'reduce' }], ['n
   is(await hands(p) === 'picture', 'the hands are there as a picture', await hands(p))
   const got = await p.evaluate(() => [...document.querySelectorAll('.scene')].map((s) => ({ tall: Math.round(s.offsetHeight / innerHeight * 100), photo: getComputedStyle(s.querySelector('img')).opacity, credit: getComputedStyle(s.querySelector('.two')).opacity })))
   is(got.length === 4 && got.every((s) => s.photo === '1' && s.credit === '1' && (name === 'no script' || s.tall === 100)), 'every tattoo is simply there', got)
-  for (const s of ['h1 .big', '.her img', '.stops li', '[data-letter]', '.rail li', '.encore .big']) is(await p.isVisible(s), `${s} is there`)
+  for (const s of ['h1 .big', '.her img', '.stops li', '[data-letter]', '.rail li', '.end .big']) is(await p.isVisible(s), `${s} is there`)
 }))
 
 const places = (p) => p.$$eval('[data-stops] > li, .soon a', (a) => a.map((e) => e.dataset.place || e.dataset.go))
@@ -146,10 +146,10 @@ for (const [now, count, first, line] of [['2027-01-01', 8, 'London', 'Booking op
 }))
 
 jobs.push(visit('a closer look', {}, async (p, is) => {
-  await p.click('.tracks li:nth-child(2) a')
-  is(await p.isVisible('[data-look]') && await text(p, '[data-look-credit]') === 'Words by her grandma', 'opens with its credit', await text(p, '[data-look-credit]'))
+  await p.click('.notes li:nth-child(2) a')
+  is(await p.isVisible('[data-look]') && await text(p, '[data-look-credit]') === 'Written by her grandma', 'opens with its credit', await text(p, '[data-look-credit]'))
   await p.keyboard.press('ArrowRight')
-  is(await text(p, '[data-look-credit]') === 'Words by her mum', 'the arrow keys move on')
+  is(await text(p, '[data-look-credit]') === 'Written by her mum', 'the arrow keys move on')
   await p.click('[data-step="-1"]'); await p.click('[data-step="-1"]'); await p.click('[data-step="-1"]')
   is(await text(p, '[data-look-credit]') === 'In memory of her cat', 'Back goes round to the last one', await text(p, '[data-look-credit]'))
   await p.waitForFunction(() => document.querySelector('[data-look-img]').naturalWidth > 0)
@@ -165,13 +165,13 @@ jobs.push(visit('top bar', {}, async (p, is) => {
   is(await y() <= 0, 'is out of the way going down', await y())
   await jump(p, 2800); await p.waitForTimeout(500)
   is(await y() > 30, 'and comes back going up', await y())
-  await p.click('.top a[href="#tour"]'); await p.waitForTimeout(1600)
-  is(Math.abs(await p.$eval('#tour', (e) => e.getBoundingClientRect().top)) < 4, 'its links land on their sections', await p.$eval('#tour', (e) => e.getBoundingClientRect().top))
+  await p.click('.top a[href="#dates"]'); await p.waitForTimeout(1600)
+  is(Math.abs(await p.$eval('#dates', (e) => e.getBoundingClientRect().top)) < 4, 'its links land on their sections', await p.$eval('#dates', (e) => e.getBoundingClientRect().top))
 }))
 
-jobs.push(visit('requests', { query: '?now=2027-01-01' }, async (p, is) => {
+jobs.push(visit('booking', { query: '?now=2027-01-01' }, async (p, is) => {
   await p.click('[data-stops] [data-place=Freetown] a')
-  is(await p.inputValue('[name=place]') === 'Freetown', 'a tour stop fills in the city')
+  is(await p.inputValue('[name=place]') === 'Freetown', 'a place fills in the city')
   is(await p.isHidden('[data-sent]') && await p.isHidden('[data-oops]'), 'nothing is said before it is sent')
   await p.click('[data-letter] [type=submit]')
   is((await text(p, '[data-oops]')).startsWith('I still need who it’s for'), 'says what is missing')
@@ -191,7 +191,7 @@ jobs.push(visit('requests', { query: '?now=2027-01-01' }, async (p, is) => {
   is(await p.isVisible('[data-sent]') && await p.isHidden('[data-oops]'), 'accepts a finished request')
   await p.click('[data-copy]')
   const sent = await p.evaluate(() => navigator.clipboard.readText())
-  is(['This one’s for my nan.', 'My nan’s “love you”\nfrom a card', 'Where: wrist', 'Width: about 6 cm', 'City: Freetown', 'Name: Ana Ruiz & Co', 'Date of birth: 1 June 1990', 'Email: ana@example'].every((s) => sent.includes(s)), 'the email says everything', sent)
+  is(['My tattoo is for my nan.', 'My nan’s “love you”\nfrom a card', 'Where: wrist', 'Width: about 6 cm', 'City: Freetown', 'Name: Ana Ruiz & Co', 'Date of birth: 1 June 1990', 'Email: ana@example'].every((s) => sent.includes(s)), 'the email says everything', sent)
   await p.fill('[name=for]', 'my great great grandmother Rosalind'); await p.waitForTimeout(100)
   is(await p.$eval('[name=for]', (e) => e.scrollWidth <= e.clientWidth + 2), 'a long name still fits', await p.$eval('[name=for]', (e) => [e.scrollWidth, e.clientWidth]))
 }))
