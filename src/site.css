@@ -7,199 +7,259 @@
   --black: #15110f;
   --bone: #f7f1e8;
   --skin: #e2b08c;
-  --bar: 64px;
-  --gut: max(20px, (100vw - 1320px) / 2, 4vw);
-  --gap: clamp(56px, 6.4vw, 104px);
+  --gut: clamp(18px, 2.4vw, 44px);
+  --gap: clamp(72px, 9vw, 160px);
   --cut: Cut, Impact, "Arial Narrow", sans-serif;
 }
 * { box-sizing: border-box; margin: 0 }
 [hidden] { display: none !important }
-html { scroll-padding-top: var(--bar); -webkit-text-size-adjust: 100% }
-body { font: 400 clamp(18px, 1rem + .2vw, 20px)/1.5 Worn, Georgia, serif; color: var(--black); background: url(img/press.webp) 0 0/320px var(--bone); -webkit-font-smoothing: antialiased }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--black) }
+body { font: 400 clamp(19px, 1.05rem + .28vw, 24px)/1.42 Worn, Georgia, serif; color: var(--black); overflow-x: clip; -webkit-font-smoothing: antialiased }
 img, svg { display: block; max-width: 100% }
 img { height: auto }
 ul, ol { list-style: none; padding: 0 }
-a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .2em }
-a:hover { color: var(--red) }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .18em }
+a:hover { text-decoration-thickness: 4px }
 button, input, select, textarea { font: inherit; color: inherit }
-:focus-visible { outline: 3px solid var(--red); outline-offset: 3px }
+:focus-visible { outline: 4px solid currentColor; outline-offset: 4px }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .skip { position: absolute; left: 12px; top: -100px; z-index: 30; background: var(--bone); padding: 10px 16px }
 .skip:focus { top: 12px }
 
-h1, h2, .may, blockquote { font: 400 1em/1.08 Worn, Georgia, serif; letter-spacing: -.015em; text-wrap: balance }
-h2 { font-size: clamp(37px, 3.7vw, 54px) }
-h3, .name, .slip { font: 400 24px/1 var(--cut); text-transform: uppercase }
-section { padding: var(--gap) var(--gut) }
+/* the four inks, each laid down slightly uneven, each with the edge of a printed sheet */
+.red, .black, .bone, .skin { position: relative; background: url(img/press.webp) 0 0/320px var(--ink); color: var(--on) }
+.red { --ink: var(--red); --on: var(--bone) }
+.black { --ink: var(--black); --on: var(--bone) }
+.bone { --ink: var(--bone); --on: var(--black) }
+.skin { --ink: var(--skin); --on: var(--black) }
+section.red::before, section.black::before, section.skin::before, .notes::before, section.bone::before, header.black::before, footer::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(100% - 2px); height: 14px; background: var(--ink); -webkit-mask: url(img/edge.webp) 50% 0/1400px 28px repeat-x; mask: url(img/edge.webp) 50% 0/1400px 28px repeat-x; pointer-events: none }
+.poster::before { display: none }
 
-/* flat printed colour, with the edge of a printed sheet */
-.red, .black, .skin { position: relative; background: url(img/press.webp) 0 0/320px var(--ink) }
-.red { --ink: var(--red) }
-.black { --ink: var(--black); color: var(--bone) }
-.skin { --ink: var(--skin) }
-/* the edge of a printed sheet, not quite straight */
-.how::before, .how::after, footer::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 7px); height: 24px; background: inherit; -webkit-mask: url(img/edge.webp) 50% 0/1400px 24px repeat-x; mask: url(img/edge.webp) 50% 0/1400px 24px repeat-x; pointer-events: none }
-.how::after { bottom: auto; top: calc(100% - 7px); transform: scaleY(-1) }
-.black a:hover { color: var(--skin) }
-.black :focus-visible { outline-color: var(--skin) }
+/* letters cut by hand, as wide as the sheet, with the places the ink did not take */
+.big { width: 100%; height: auto; aspect-ratio: var(--r); fill: currentColor; font: 400 1000px var(--cut); -webkit-mask: url(img/wear.webp) 0 0/clamp(300px, 34vw, 640px); mask: url(img/wear.webp) 0 0/clamp(300px, 34vw, 640px) }
+h3, .may, .wait { font: 400 1em/1 var(--cut); text-transform: uppercase }
 
-/* buttons: a strip of cut paper */
-.slip { position: relative; isolation: isolate; display: inline-block; color: var(--bone); text-decoration: none; padding: .62em 1em .56em; border: 0; background: none; cursor: pointer; white-space: nowrap }
-.slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--red); -webkit-mask: var(--block) 0 0/100% 100%; mask: var(--block) 0 0/100% 100%; transition: background-color .15s }
+/* a strip of printed paper, pasted on */
+.slip { position: relative; isolation: isolate; display: inline-block; font: 400 clamp(21px, 1.7vw, 32px)/1 var(--cut); text-transform: uppercase; color: var(--black); text-decoration: none; padding: .42em .7em .38em; border: 0; background: none; cursor: inherit }
+.slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bone); -webkit-mask: var(--block) 0 0/100% 100%; mask: var(--block) 0 0/100% 100%; transition: background-color .15s }
+.slip.ink { color: var(--bone) }
 .slip.ink::before { background: var(--black) }
-.slip:hover { color: var(--bone) }
-.slip:hover::before { background: var(--black) }
+a.slip, button.slip { cursor: pointer }
+a.slip:hover, button.slip:hover { color: var(--bone) }
+a.slip:hover::before, button.slip:hover::before { background: var(--black) }
 .slip.ink:hover::before { background: var(--red) }
+.black a.slip:hover::before, .black button.slip:hover::before { background: var(--red) }
 
-/* ---------- the bar ---------- */
-.top { position: sticky; top: 0; z-index: 20; height: var(--bar); display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 var(--gut); background: var(--black); color: var(--bone) }
-.top a:hover { color: var(--skin) }
-.top :focus-visible { outline-color: var(--skin) }
-.name { display: flex; align-items: center; gap: 10px; font-size: 25px; text-decoration: none; white-space: nowrap }
-.mark { width: 44px; height: auto; flex: none }
-.mark .lips { fill: var(--red) } .mark .bolt { fill: var(--bone) }
-.top nav { display: flex; align-items: center; gap: 22px }
-.top .slip { font-size: 21px }
-.top .slip:hover { color: var(--black) }
-.top .slip:hover::before { background: var(--bone) }
-.row { display: none; gap: clamp(16px, 2.2vw, 32px) }
-.row a { text-decoration: none; padding: 10px 0 }
-.row a:hover { text-decoration: underline }
-@media (max-width: 419px) { .top { gap: 10px } .name { font-size: 22px; gap: 8px } .mark { width: 36px } .top nav { gap: 14px } .top .slip { font-size: 19px } }
-@media (max-width: 339px) { .top .mark { display: none } }
-.menu summary { cursor: pointer; list-style: none; padding: 10px 0; text-decoration: underline; text-underline-offset: .25em }
-.menu summary::-webkit-details-marker { display: none }
-.menu ul { position: absolute; left: 0; right: 0; top: 100%; background: var(--black); padding: 4px var(--gut) 22px; border-top: 1px solid #fff3 }
-.menu li a { display: block; padding: 9px 0; font-size: 22px; text-decoration: none }
-@media (min-width: 760px) { .row { display: flex } .menu { display: none } }
+/* top of the page; comes back when you scroll up */
+.top { position: absolute; z-index: 20; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px var(--gut); color: var(--bone) }
+.top .name { display: flex; align-items: center; gap: 10px; font: 400 clamp(23px, 1.8vw, 32px)/1 var(--cut); text-transform: uppercase; text-decoration: none; white-space: nowrap }
+.top nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 34px) }
+.top nav a:not(.slip) { font: 400 clamp(21px, 1.5vw, 27px)/1 var(--cut); text-transform: uppercase; text-decoration: none; padding: .4em 0 }
+.top nav a:not(.slip):hover { text-decoration: underline; text-decoration-thickness: 3px }
+.mark { width: 46px; height: auto; flex: none }
+@media (max-width: 349px) { .top .mark { display: none } }
+.mark .lips { fill: var(--bone) } .mark .bolt { fill: var(--black) }
+.past .top { position: fixed; background: var(--black); transform: translateY(-110%); transition: transform .25s }
+.past .top .lips { fill: var(--red) } .past .top .bolt { fill: var(--bone) }
+.past.back .top, .past .top:focus-within { transform: none }
+@media (max-width: 799px) { .top .wide { display: none } }
 
-/* ---------- first screen ---------- */
-.hero { padding-top: 0; padding-bottom: 0; display: grid }
-.say { padding: 28px 0 26px; align-self: center }
-h1 { font-size: clamp(60px, 18.5vw, 104px); line-height: .98 }
-.lead { margin-top: 20px; font-size: clamp(20px, 1.7vw, 25px); line-height: 1.42; max-width: 25em }
-.do { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 26px }
-.do .slip { font-size: 26px }
-.next { margin-top: 22px; text-wrap: balance }
-.her { margin: 0 calc(var(--gut) * -1); height: 112vw; max-height: 620px; overflow: hidden }
-.her img { position: absolute; left: 4%; top: 5%; width: 92%; height: 101%; object-fit: contain; object-position: 50% 100% }
-@media (min-width: 800px) {
-  .hero { grid-template-columns: 1fr 44%; gap: clamp(30px, 5vw, 80px); min-height: min(clamp(500px, 50vw, 640px), 100svh - var(--bar)) }
-  .say { padding: clamp(20px, 5svh, 60px) 0 }
-  h1 { font-size: clamp(66px, min(8.4vw, 15.5svh), 128px) }
-  .her { margin-left: 0; height: auto; max-height: none }
+/* ---------- the poster ---------- */
+.poster { overflow: clip; display: flex; flex-direction: column; min-height: 100svh; padding: 74px var(--gut) 0 }
+.poster h1 { display: grid; gap: 1.4svh }
+.poster h1 .big { aspect-ratio: auto; height: min(19svh, 44vw) }
+.her { position: relative; align-self: center; flex: 1; width: min(122vw, 78svh); margin-top: -11svh; aspect-ratio: 1600/2143; max-height: 74svh }
+.her img { position: absolute; top: 0; left: 0; width: 100% }
+.soft { position: absolute; z-index: 2; left: var(--gut); bottom: 24px; font: 400 clamp(30px, 8.4vw, 44px)/1 var(--cut); text-transform: uppercase; max-width: 9em }
+.bill { position: relative; z-index: 2; margin: 0 calc(var(--gut) * -1); padding: 22px var(--gut) 34px; background: var(--black); display: grid; gap: 14px; justify-items: start }
+.bill .next { text-wrap: balance }
+.bill .next b { font-weight: 700 }
+/* phones, and tablets held upright */
+@media (max-width: 799px), (max-aspect-ratio: 10999/10000) {
+  .her { overflow: hidden }
+  .soft { bottom: auto; top: calc(100svh - 80px - 7vw); left: 0; right: 0; text-wrap: balance; max-width: none; margin: 0 calc(var(--gut) * -.3); padding: 10px calc(var(--gut) * 1.3); background: var(--bone); color: var(--black); transform: rotate(-2.2deg); -webkit-mask: var(--block) 0 0/100% 100%; mask: var(--block) 0 0/100% 100%; text-align: center; font-size: clamp(27px, 7.6vw, 44px) }
 }
+@media (min-width: 800px) and (min-aspect-ratio: 11/10) {
+  .poster { height: max(100svh, 520px); min-height: 0; padding-top: 0 }
+  .poster h1 { position: absolute; left: var(--gut); width: 62vw; top: max(78px, 10svh); gap: 1.8svh }
+  .poster h1 .big { height: min(24.5svh, 20vw) }
+  .her { position: absolute; align-self: auto; left: 78%; bottom: 0; top: 12svh; transform: translateX(-50%); height: auto; max-height: none; margin: 0; aspect-ratio: auto; width: max(72svh, 38vw) }
+  .soft { bottom: clamp(22px, 3.4svh, 44px); font-size: clamp(34px, 3.3vw, 62px); max-width: 8.6em }
+  .bill { position: absolute; left: 33.5vw; bottom: clamp(22px, 3.4svh, 44px); margin: 0; padding: 0; background: none; width: 26.5vw; font-size: clamp(18px, 1.35vw, 30px); gap: clamp(10px, 1.6svh, 18px) }
+}
+@media (min-width: 800px) and (min-aspect-ratio: 2/1) { .her { width: 38vw } }
 
-/* ---------- tattoos ---------- */
-.tattoos header { display: grid; gap: 12px }
-.tattoos header p { max-width: 36em }
-.wall { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 12px; margin-top: clamp(26px, 3vw, 44px) }
-.wall a { display: flex; flex-direction: column; height: 100%; text-decoration: none; line-height: 1.3 }
-.wall img { width: 100%; aspect-ratio: 1; object-fit: cover }
-.wall span { padding-top: 8px; font-size: .9em }
-.wall a:hover span { text-decoration: underline }
-.wall .big { grid-column: span 2 }
-.more { display: none; margin-top: 30px }
-.js .more { display: block }
+/* the sheet is printed in front of you: letters, then skin, then black */
+.moves .poster .big, .moves .her img { animation: pull .55s cubic-bezier(.6, .1, .3, 1) backwards }
+.moves .her .lay-skin { animation-delay: .5s } .moves .her .lay-black { animation-delay: 1s; animation-duration: .8s }
+.moves .poster .big + .big { animation-delay: .18s }
+.moves .soft, .moves .bill { animation: slap .22s 1.75s backwards } .moves .bill { animation-delay: 1.95s }
+@keyframes pull { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0) } }
+@keyframes slap { from { opacity: 0; scale: 1.12 } }
+
+/* ---------- handwriting, pictures ---------- */
+.kind header { padding: clamp(40px, 5vw, 90px) var(--gut) clamp(40px, 5vw, 90px); display: grid; gap: 26px }
+.kind header p { font-size: clamp(25px, 2.5vw, 46px); line-height: 1.2; max-width: 24em }
+#pictures header { padding-top: var(--gap) }
+
+.scene { position: relative; height: 100svh }
+.scene .hold { position: sticky; top: 0; height: 100svh; overflow: hidden; container-type: size }
+.moves .scene { height: 320svh }
+.cam { --w: max(100cqw, 100cqh * var(--r)); position: absolute; width: var(--w); height: calc(var(--w) / var(--r)); left: calc((100cqw - var(--w)) / 2); top: clamp(min(0px, 100cqh - var(--w) / var(--r)), 50cqh - var(--w) / var(--r) * var(--y), max(0px, (100cqh - var(--w) / var(--r)) / 2)); transform-origin: 0 0 }
+.cam img { width: 100%; height: 100%; object-fit: cover }
+.cam .ink { position: absolute; inset: 0; pointer-events: none }
+.ink canvas { position: absolute; display: block }
+.scene figcaption { position: absolute; z-index: 2; left: var(--gut); bottom: clamp(20px, 4svh, 48px); display: grid; justify-items: start }
+.scene .slip { font-size: clamp(30px, 3.2vw, 66px) }
+.scene .slip { transform: rotate(-1.6deg) }
+.scene .two { transform: rotate(1.2deg); margin: -.08em 0 0 .8em; color: var(--bone) }
+.scene .two::before { background: var(--black) }
+.scene.bone .slip:not(.two) { color: var(--bone) }
+.scene.bone .slip:not(.two)::before { background: var(--red) }
+.scene.red + .scene, .scene { z-index: 0 }
+@media (max-width: 799px), (max-aspect-ratio: 10999/10000) { .cam { --w: 120cqw } .scene[data-ink=pook] .cam { --w: 118cqw } .scene[data-ink=loveyou] .cam { --w: 124cqw } .scene[data-ink=horse] .cam { --w: 122cqw } }
+@media (min-width: 800px) and (min-aspect-ratio: 11/10) { .scene[data-ink=pook] figcaption { left: auto; right: calc(var(--gut) * 1.6); bottom: auto; top: clamp(20px, 5svh, 60px) } }
+
+.notes { padding: var(--gap) var(--gut) }
+.notes li { position: relative }
+.notes li::before, .notes ul::after { content: ""; display: block; height: 9px; background: currentColor; -webkit-mask: var(--line-1) 0 0/100% 100%; mask: var(--line-1) 0 0/100% 100% }
+.notes li:nth-child(even)::before { -webkit-mask-image: var(--line-2); mask-image: var(--line-2) }
+.notes a { display: grid; grid-template-columns: 1fr 84px; gap: 6px 16px; align-items: center; padding: 22px 0; text-decoration: none }
+.notes .ink { width: calc(var(--s) * 62vw); grid-column: 1 }
+.notes .by { grid-column: 1; font: 400 21px/1 var(--cut); text-transform: uppercase; color: var(--red) }
+.notes .peek { grid-column: 2; grid-row: 1 / span 2 }
+.notes .peek img { aspect-ratio: 1; object-fit: cover }
 @media (min-width: 900px) {
-  .wall { grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(280px, 25vw, 352px); grid-auto-flow: dense; gap: 22px 20px }
-  .wall picture { flex: 1; min-height: 0 }
-  .wall img { height: 100%; aspect-ratio: auto }
-  .wall .big { grid-row: span 2 }
-  .wall .big:nth-child(8) { grid-column: 3 / span 2 }
+  .notes a { grid-template-columns: 1fr auto; gap: 0; padding: clamp(18px, 2vw, 36px) 0; min-height: 9.6vw }
+  .notes .ink { width: calc(var(--s) * 48vw); grid-column: 1 }
+  .notes .by { grid-column: 2; font-size: clamp(24px, 2.3vw, 44px) }
+  .notes .peek { position: absolute; z-index: 3; right: 25%; top: 50%; width: 27vw; opacity: 0; transform: translateY(-50%) rotate(-7deg) scale(.9); transition: opacity .12s, transform .25s cubic-bezier(.2, 1.3, .5, 1); pointer-events: none; border: 10px solid #fff }
+  .notes a:hover .peek, .notes a:focus-visible .peek { opacity: 1; transform: translateY(-50%) rotate(-3deg) }
+  .notes a:hover .by, .notes a:focus-visible .by { text-decoration: underline; text-decoration-thickness: 3px }
 }
 
-/* ---------- how it works ---------- */
-.how header { display: flex; justify-content: space-between; align-items: center; gap: 30px }
-.how header img { width: clamp(130px, 20vw, 260px); margin: -24px 0 }
-.how ol { display: grid; gap: 26px 34px; margin-top: clamp(26px, 3vw, 44px) }
-.how h3 { margin-bottom: 8px }
-@media (min-width: 600px) { .how ol { grid-template-columns: 1fr 1fr } }
-@media (min-width: 1000px) { .how ol { grid-template-columns: repeat(4, 1fr) } }
+.wall { columns: 2; column-gap: 6px; padding: 6px }
+.wall li { break-inside: avoid; margin-bottom: 6px }
+.wall a { position: relative; display: block; overflow: hidden }
+.wall img { width: 100%; transition: transform .5s }
+.wall a:hover img { transform: scale(1.03) }
+.wall .slip { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); font-size: clamp(18px, 1.55vw, 30px); transform: rotate(-1deg) }
+.wall li:nth-child(even) .slip { transform: rotate(1deg) }
+@media (min-width: 900px) { .wall { columns: 4; column-gap: 10px; padding: 10px } .wall li { margin-bottom: 10px } .wall .slip { left: 14px; bottom: 14px } }
 
-/* ---------- about ---------- */
-.about { display: grid; gap: 40px clamp(40px, 6vw, 90px) }
-.about h2 + p, .about h3 + p { margin-top: 14px; max-width: 32em }
-.about blockquote { margin: 22px 0 32px; font-size: clamp(27px, 2.3vw, 34px); line-height: 1.2; color: var(--red) }
-.about ul { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; line-height: 1.3 }
-.about li img { width: 100%; aspect-ratio: 1; object-fit: cover }
-.about li span { display: block; padding-top: 8px; font-size: .9em }
-@media (min-width: 900px) { .about { grid-template-columns: 5fr 6fr; align-items: center } .about ul { gap: 20px } .about li img { aspect-ratio: 5/4 } }
+/* ---------- we draw it together ---------- */
+.guide { padding: var(--gap) var(--gut) }
+.guide h2 { display: grid; gap: clamp(10px, 1.4vw, 26px) }
+.hands { position: relative; aspect-ratio: 452/202; width: 78vw; margin: 34px 0 10px auto }
+.hands img, .hands canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.how { display: grid; gap: 30px; margin-top: 46px }
+.how h3 { font-size: clamp(36px, 3.3vw, 62px); margin-bottom: .22em }
+.own { margin-top: var(--gap); display: grid; gap: 34px }
+.armpic { margin: 0 calc(var(--gut) * -1) }
+.armpic img { width: 100% }
+.bio { display: grid; gap: 20px; align-content: center }
+.bio h3 { font-size: clamp(56px, 6.4vw, 122px); line-height: .9 }
+.bio blockquote { margin: 0; font: 400 clamp(32px, 3vw, 56px)/1 var(--cut); text-transform: uppercase; color: var(--red) }
+@media (min-width: 900px) {
+  .guide { position: relative }
+  .guide h2 .big:nth-of-type(2) { width: 58% }
+  .hands { position: absolute; margin: 0; right: var(--gut); width: 29vw; top: calc(var(--gap) + 18.4vw) }
+  .how { grid-template-columns: repeat(4, 1fr); gap: 34px; margin-top: clamp(50px, 5vw, 90px) }
+  .own { grid-template-columns: 58vw 1fr; gap: clamp(30px, 4vw, 76px) }
+  .armpic { margin-right: 0 }
+}
 
-/* ---------- dates and booking, side by side ---------- */
-.stops { margin-top: 10px }
-.stops li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 0 22px }
-.stops li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #f7f1e866; -webkit-mask: var(--line-1) 0 0/100% 100%; mask: var(--line-1) 0 0/100% 100% }
-.stops li:nth-child(even)::after { -webkit-mask-image: var(--line-2); mask-image: var(--line-2) }
-.stops h3 { font-size: 30px }
-.stops h3 small { font: 400 18px/1 Worn, Georgia, serif; text-transform: none }
-.stops h3 i { font-style: normal }
-.stops .when { grid-column: 1 }
-.stops .status { grid-column: 2; grid-row: 1; align-self: end; text-align: right; font-weight: 700; color: var(--skin) }
-.stops [data-status=full] .status { color: inherit; opacity: .8; font-weight: 400 }
-.stops a { grid-column: 2; grid-row: 2; text-align: right }
-.dates > h3 { margin-top: 34px }
-.soon { margin-top: 10px }
-.soon li { display: flex; justify-content: space-between; gap: 20px; padding: 3px 0 }
-.soon span { text-align: right }
-.dates > p { margin-top: 26px }
-.for { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 22px; font-size: clamp(27px, 2.2vw, 33px); line-height: 1.2 }
-.for input { flex: 1 1 7em; min-width: 0; width: 100%; border: 0; border-bottom: 3px solid var(--black); border-radius: 0; background: none; padding: 4px 0; color: var(--red) }
-.for input::placeholder { color: var(--red); opacity: .6 }
-.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px clamp(12px, 2vw, 24px); margin-top: 26px }
-.slots label { min-width: 0 }
-.slots .all { grid-column: 1 / -1 }
-.slots label { font-weight: 700 }
-.slots input, .slots select, .slots textarea { display: block; width: 100%; margin-top: 6px; font-weight: 400; border: 1.5px solid #15110f8c; border-radius: 0; background: #fff; padding: 10px 12px; min-height: 50px }
+/* ---------- clients you may know ---------- */
+.guests { padding: var(--gap) 0 }
+.guests h2 { font: 400 clamp(28px, 3vw, 56px)/1 var(--cut); text-transform: uppercase; text-align: center }
+.names { padding: 26px var(--gut) 0; display: grid; gap: 10px }
+@media (min-width: 700px) { .names { display: flex; flex-wrap: wrap; gap: 1.1vw 2.6vw } .names li { flex: var(--w) 1 34% } }
+.strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: clamp(40px, 5vw, 90px) var(--gut) 20px; scrollbar-width: none }
+.strip::-webkit-scrollbar { display: none }
+.strip figure { position: relative; flex: 0 0 66vw; scroll-snap-align: center }
+.strip img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border: 8px solid var(--bone) }
+.strip figure:nth-child(odd) { transform: rotate(-1.6deg) } .strip figure:nth-child(even) { transform: rotate(1.3deg) translateY(10px) }
+.strip .slip { position: absolute; left: 18px; bottom: 20px; font-size: clamp(20px, 1.6vw, 30px) }
+@media (min-width: 900px) { .strip { overflow: visible; gap: 0 } .strip figure { flex: 1 1 0; margin: 0 -6px } .strip figure:hover { z-index: 2 } .strip img { border-width: 12px } }
+
+/* ---------- where i'll be ---------- */
+.dates { padding: var(--gap) var(--gut); text-align: center }
+.stops li { margin-top: clamp(38px, 4.2vw, 76px) }
+.stops .when { font: 400 clamp(25px, 2.5vw, 46px)/1 var(--cut); text-transform: uppercase }
+.stops h3 { font-size: clamp(78px, 16vw, 330px); line-height: .86; margin: .06em 0 .1em }
+.stops .status b { font-weight: 700 }
+.stops a:not(.slip) { display: inline-block; margin-top: 4px; font-weight: 700 }
+.stops a.slip { margin-top: 14px; font-size: clamp(28px, 2.6vw, 50px) }
+.stops [data-status=full] .status:empty { height: .7em }
+.stops [data-status=open] h3 { color: var(--skin) }
+.stops h3 { position: relative; display: inline-block }
+.stops h3 .slip { position: absolute; left: 58%; top: 70%; white-space: nowrap; font-size: max(.2em, 21px); color: var(--bone); transform: rotate(-6deg) }
+.stops h3 .slip::before { background: var(--red) }
+.stops .here .when::before { content: "Here now: " }
+.later { margin-top: var(--gap); font-size: clamp(25px, 2.5vw, 46px) }
+.soon { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px clamp(26px, 4vw, 70px); margin-top: 20px }
+.soon a { display: block; text-decoration: none; font-size: .86em }
+.soon b { display: block; font: 400 clamp(38px, 4.6vw, 88px)/.95 var(--cut); text-transform: uppercase }
+.soon span { display: block; max-width: 13em; margin: .2em auto 0; line-height: 1.25; text-wrap: balance }
+.soon a:hover b { color: var(--skin) }
+.wait { margin: clamp(44px, 5vw, 80px) auto 0; font-size: clamp(25px, 2.2vw, 40px); max-width: 22em; text-wrap: balance }
+
+/* ---------- my tattoo is for ---------- */
+.book { padding: var(--gap) var(--gut) }
+.book label { display: block; cursor: text }
+.dedicate { display: block; width: 100%; margin-top: 1vw; border: 0; border-bottom: clamp(8px, 1vw, 18px) solid var(--black); border-radius: 0; background: none; padding: 0 0 .06em; font: 400 clamp(54px, var(--fs, 15vw), 300px)/1 var(--cut); text-transform: uppercase; color: var(--red) }
+.dedicate::placeholder { color: var(--red); opacity: .55 }
+.dedicate:focus-visible { outline: 0; border-color: var(--red) }
+.lead { margin-top: 26px; font-size: clamp(23px, 2vw, 36px); line-height: 1.26; max-width: 30em }
+.slots { display: grid; gap: 26px clamp(24px, 3vw, 54px); margin-top: clamp(38px, 4.6vw, 80px) }
+.slots label { font: 400 clamp(25px, 1.9vw, 34px)/1 var(--cut); text-transform: uppercase }
+.slots input, .slots select, .slots textarea { display: block; width: 100%; margin-top: 8px; font: 400 clamp(21px, 1.5vw, 26px)/1.35 Worn, Georgia, serif; text-transform: none; border: 0; border-bottom: 5px solid var(--black); border-radius: 0; background: #fff6; padding: 10px 12px; min-height: 54px }
 .slots textarea { resize: vertical }
 .slots ::placeholder { color: #6a5d55; opacity: 1 }
-.slots :focus-visible, .for input:focus-visible { outline: 0; border-color: var(--red); box-shadow: 0 0 0 1.5px var(--red) }
-.for input:focus-visible { box-shadow: 0 2px 0 var(--red) }
+.slots :focus-visible { outline: 0; border-color: var(--red); background: #fff }
 [aria-invalid] { border-color: var(--red) !important }
-.oops { margin-top: 20px; font-weight: 700; color: var(--red) }
-.go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px }
-.go .slip { font-size: 26px }
-.go span { flex: 1 1 15em }
-.sent { margin-top: 24px; padding: 18px 22px; background: var(--skin); display: grid; gap: 8px }
+.oops { margin-top: 24px; font-weight: 700; color: var(--red) }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 34px }
+.go button { font-size: clamp(34px, 3.4vw, 62px) }
+.go span { flex: 1 1 16em; max-width: 27em; font-size: .9em }
+.sent { margin-top: 34px; padding: 22px 26px; background: var(--skin); display: grid; gap: 10px }
 .sent button { border: 0; background: none; padding: 0; text-decoration: underline; cursor: pointer; font-weight: 700 }
-.small { margin-top: 18px; font-size: .9em }
-@media (max-width: 559px) { .slots .half { grid-column: 1 / -1 } .stops h3 small { display: block; margin-top: 7px } .stops h3 i { display: none } }
-@media (min-width: 1000px) {
-  .booking { display: grid; grid-template-columns: 43% 1fr }
-  .dates { padding-right: clamp(36px, 4vw, 64px) } .book { padding-left: clamp(36px, 4vw, 64px) }
-}
+@media (min-width: 800px) { .slots { grid-template-columns: repeat(3, 1fr) } .slots .all { grid-column: 1 / -1 } }
 
 /* ---------- sketches ---------- */
-.sketches { display: grid; gap: 34px clamp(40px, 5vw, 80px) }
-.sketches h2 + p { margin: 12px 0 24px; max-width: 24em }
-.sketches picture + p { margin-top: 12px }
-.sketches picture img { width: 100%; aspect-ratio: 4/3; object-fit: cover }
-.rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 10px }
-.rail a { display: grid; justify-items: center; align-content: end; height: 100%; text-decoration: none; text-align: center; line-height: 1.2 }
-.rail img { mix-blend-mode: multiply; height: clamp(120px, 34vw, 190px); width: auto; object-fit: contain; object-position: 50% 100% }
-.rail span { margin-top: 8px; font-size: .9em }
-.rail a:hover span { text-decoration: underline }
-.js .rail:not(.all) li:nth-child(n + 7) { display: none }
+.sketches { padding: var(--gap) var(--gut) }
+.sketches header { display: grid; gap: 24px }
+.sketches header p { font-size: clamp(25px, 2.5vw, 46px); line-height: 1.2; max-width: 17em }
+.rail { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px 6px; margin: 44px calc(var(--gut) * -.5) 0 }
+.rail a { display: grid; justify-items: center; align-content: end; height: 100%; text-decoration: none; text-align: center }
+.rail img { mix-blend-mode: multiply; height: 58vw; width: auto; max-width: 112%; object-fit: contain; object-position: 50% 100%; transition: transform .2s }
+.rail span { margin-top: 8px; font: 400 clamp(23px, 1.8vw, 34px)/1 var(--cut); text-transform: uppercase }
+.rail a:hover img { transform: rotate(-2deg) scale(1.04) }
+.rail a:hover span { color: var(--red) }
+.bags { margin-top: var(--gap); display: grid; gap: 22px }
+.bags p { font: 400 clamp(40px, 5vw, 96px)/.95 var(--cut); text-transform: uppercase }
+@media (min-width: 600px) and (max-width: 899px) { .rail { grid-template-columns: repeat(3, 1fr) } .rail img { height: 40vw } }
 @media (min-width: 900px) {
-  .sketches { grid-template-columns: 34% 1fr }
-  .rail { grid-template-columns: repeat(4, 1fr); gap: 26px 10px }
-  .js .rail:not(.all) li:nth-child(-n + 8) { display: list-item }
+  .sketches header { grid-template-columns: 62% 1fr; align-items: end; gap: 4vw }
+  .rail { grid-template-columns: repeat(6, 1fr); gap: 3.4vw 0 }
+  .rail img { height: 21vw }
+  .bags { grid-template-columns: 52vw 1fr; align-items: center; gap: 4vw }
 }
 
 /* ---------- the end ---------- */
-footer { display: grid; gap: 24px 60px; padding: clamp(36px, 4vw, 56px) var(--gut) }
-.may { display: flex; align-items: center; gap: 16px; font-size: clamp(25px, 2.2vw, 32px) }
-.may .mark { width: 74px }
-@media (min-width: 900px) { footer { grid-template-columns: 1fr auto auto; align-items: center } }
+.end { padding: var(--gap) var(--gut) 30px }
+.huge { width: min(74vw, 96svh); margin: 0 auto clamp(30px, 4vw, 70px) }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 40px; margin-top: clamp(30px, 4vw, 60px) }
+.foot p:last-child { opacity: .9 }
+@media (min-width: 800px) { .foot p:last-child { text-align: right } }
 
 /* ---------- a closer look ---------- */
 .look { border: 0; padding: 0; margin: auto; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--black); color: var(--bone) }
-.look[open] { display: grid; grid-template-rows: 1fr auto auto }
-.look img { width: 100%; height: 100%; min-height: 0; object-fit: contain }
-.look p { padding: 12px 20px 0; text-align: center }
-.look .move { display: flex; justify-content: center; gap: 10px; padding-bottom: 18px }
-.look .slip:not(:hover) { color: var(--black) }
-.look .slip:not(:hover)::before { background: var(--bone) }
-.look .slip:hover::before { background: var(--red) }
+.look::backdrop { background: var(--black) }
+.look img { width: 100%; height: 100%; object-fit: contain }
+.look [data-look-credit] { position: absolute; left: var(--gut); bottom: 84px; font-size: clamp(26px, 3vw, 56px); transform: rotate(-1.2deg) }
+.look .move { position: absolute; left: var(--gut); right: var(--gut); bottom: 20px; display: flex; gap: 10px }
+.look .move [data-shut] { margin-left: auto }
+.look .move .slip:hover::before { background: var(--red) }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }
