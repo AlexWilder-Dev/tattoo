@@ -55,36 +55,29 @@
     return { sheet, cv, draw, load, again: (z = zoom) => { zoom = z; draw(at, true) }, level: [level[0] / 1000, level[1] / h, level[2] / 1000, level[3] / h, level[4]] }
   }
 
-  /* ---------- Things that follow the scroll ---------- */
+  /* ---------- Two drawings. Each plays once by itself when it comes into view, and always finishes ---------- */
 
   const acts = []
-  let ticking = false, last = 0
-  const tick = (now) => {
-    let moving = false
-    const catchUp = 1 - Math.exp(-Math.min(120, Math.max(16, now - last)) / 85)        // the same pace on a slow phone as on a fast one
-    last = now
-    for (const p of acts) {
-      const t = p.target(), gap = t - p.now
-      if (Math.abs(gap) < .0006) { if (p.now !== t) p.draw(p.now = t); continue }
-      p.now += gap * catchUp
-      p.draw(p.now)
-      moving = true
+  const play = (el, act, ms) => {
+    acts.push(act)
+    act.draw(act.now = 0)
+    const start = () => {
+      const t0 = performance.now()
+      const step = (t) => { act.draw(act.now = clamp((t - t0) / ms)); if (act.now < 1) requestAnimationFrame(step) }
+      requestAnimationFrame(step)
     }
-    ticking = moving
-    if (moving) requestAnimationFrame(tick)
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); act.load() } }, { rootMargin: '120% 0px' })
+    near.observe(el)
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); Promise.race([act.load(), new Promise((ok) => setTimeout(ok, 1500))]).then(start) } }, { threshold: .3 })
+    seen.observe(el)
   }
-  const wake = () => { if (!ticking && acts.length) { ticking = true; last = performance.now(); requestAnimationFrame(tick) } }
-
-  const near = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); e.target.load() } }), { rootMargin: '150% 0px' })
 
   // a line of writing fills the screen as it is written, level, as on the card. Then the view turns and pulls back, and it is on somebody's arm
   const scene = (el, ink) => {
     const hold = $('.hold', el), cam = $('.cam', el), img = $('img', cam), two = $('.two', el), line = pen(el.dataset.ink, ink)
     cam.append(line.sheet)
-    el.load = line.load
-    near.observe(el)
     const [cx, cy, iw, ih, turn] = line.level
-    let W, H, w, h, far, close, part, home, warm = false
+    let W, H, w, h, far, close, part, home
     const size = () => {
       W = hold.clientWidth; H = hold.clientHeight; w = cam.offsetWidth; h = cam.offsetHeight
       const inside = (room, all, c) => all < room ? (room - all) / 2 : clamp(room / 2 - c * all, room - all, 0)
@@ -98,7 +91,6 @@
       line.again(close)
     }
     const draw = (p) => {
-      if (p > 0 && !warm) { warm = true; img.decode().catch(() => {}) }        // ready before it is needed
       const written = clamp(p / (close > far ? .36 : .42))
       line.draw(written)
       const open = close > far ? ease(clamp((p - .36) / .1)) : 1, back = ease(clamp((p - .5) / .36))
@@ -121,41 +113,40 @@
     }
     img.style.webkitMaskRepeat = img.style.maskRepeat = 'no-repeat'
     size()
-    const act = { now: 0, draw, again: () => { size(); draw(act.now) }, target: () => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - H)) } }
+    const act = { now: 0, draw, again: () => { size(); draw(act.now) }, load: () => Promise.all([line.load(), img.decode().catch(() => {})]) }
     return act
   }
 
-  // a drawing is drawn once, as it comes up the screen, and stays
   const margin = (el, ink) => {
     const line = pen(el.dataset.drawn, ink)
-    let far = 0
     line.cv.style.cssText = ''
     el.replaceChildren(line.cv)
-    el.load = line.load
-    near.observe(el)
-    return { now: 0, draw: line.draw, again: line.again, target: () => { const r = el.getBoundingClientRect(); return far = Math.max(far, clamp((innerHeight * .92 - r.top) / (innerHeight * .4 + r.height * .6))) } }
+    return { draw: line.draw, again: line.again, load: line.load }
   }
 
-  /* ---------- The top bar comes back when you scroll up ---------- */
-
-  let was = scrollY
-  const onScroll = () => {
-    const y = scrollY
-    root.classList.toggle('past', y > innerHeight * .9)
-    if (Math.abs(y - was) > 6) { root.classList.toggle('back', y < was); was = y }
-    wake()
-  }
-  addEventListener('scroll', onScroll, { passive: true })
   let wide = innerWidth
-  addEventListener('resize', () => { const turn = innerWidth !== wide; wide = innerWidth; for (const p of acts) if (turn || innerWidth > 799) p.again(); onScroll() })
-  onScroll()
-
+  addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; for (const a of acts) a.again() })
   if (!still) fetch(window.INK).then((r) => r.json()).then((ink) => {
-    for (const el of $$('.scene')) acts.push(scene(el, ink[el.dataset.ink]))
-    for (const el of $$('[data-drawn]')) acts.push(margin(el, ink[el.dataset.drawn]))
-    for (const p of acts) p.draw(p.now = p.target())
-    wake()
+    for (const el of $$('.scene')) play(el, scene(el, ink[el.dataset.ink]), 3200)
+    for (const el of $$('[data-drawn]')) play(el, margin(el, ink[el.dataset.drawn]), 1500)
   }).catch(() => root.classList.remove('moves'))
+
+  /* ---------- The bar, and its menu on a phone ---------- */
+
+  new IntersectionObserver(([e]) => root.classList.toggle('past', !e.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe($('.poster'))
+  const menu = $('.menu')
+  const shut = () => { menu.open = false }
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target) || e.target.closest('a')) shut() })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { shut(); $('summary', menu).focus() } })
+
+  /* ---------- See more ---------- */
+
+  $('[data-more]').addEventListener('click', (e) => {
+    const more = $('#more')
+    more.classList.add('open')
+    e.currentTarget.parentElement.remove()
+    $('a', more).focus({ preventScroll: true })
+  })
 
   /* ---------- A closer look ---------- */
 
@@ -179,7 +170,7 @@
   const today = new Date(asked || Date.now()).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })
   const stops = $$('[data-stops] > li').filter((li) => {
     if (!li.dataset.to || li.dataset.to >= today) return true
-    $(`option[data-place="${li.dataset.place}"]`)?.toggleAttribute('data-past', true)
+    $(`option[value="${li.dataset.place}"]`)?.remove()
     li.remove()
     return false
   })
@@ -201,13 +192,11 @@
   const letter = $('[data-letter]')
   const f = letter.elements
   const oops = $('[data-oops]')
-  $$('option[data-past]').forEach((o) => o.remove())
-  f.for.addEventListener('input', () => f.for.style.setProperty('--fs', `${Math.min(15, 205 / Math.max(1, f.for.value.length))}vw`))
   $$('[data-go]').forEach((a) => a.addEventListener('click', () => { f.place.value = a.dataset.go }))
 
   const age = (born) => { const [y, m, d] = born.split('-').map(Number), [Y, M, D] = today.split('-').map(Number); return Y - y - (M < m || (M === m && D < d) ? 1 : 0) }
   const wrong = () => {
-    const need = [['for', 'who it’s for'], ['story', 'what you’d like'], ['where', 'where you’d like it'], ['size', 'a rough size'], ['name', 'your name'], ['email', 'your email'], ['born', 'your date of birth']]
+    const need = [['for', 'who it’s for'], ['story', 'what you’d like'], ['where', 'where you’d like it'], ['size', 'a rough size'], ['place', 'which city'], ['name', 'your name'], ['email', 'your email'], ['born', 'your date of birth']]
     for (const [n] of need) f[n].removeAttribute('aria-invalid')
     const missing = need.filter(([n]) => !f[n].value.trim())
     if (missing.length) return [missing.map(([n]) => n), `I still need ${missing.map(([, t]) => t).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`]
@@ -218,8 +207,7 @@
   const text = () => {
     const [y, m, d] = f.born.value.split('-').map(Number)
     const born = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-    const more = f.more.value.trim()
-    return `Hello Terrie,\n\nMy tattoo is for ${f.for.value.trim()}.\n\n${f.story.value.trim()}\n\nWhere: ${f.where.value.trim()}\nWidth: about ${f.size.value.trim()} cm\nCity: ${f.place.value}\n${more ? `\n${more}\n` : ''}\nName: ${f.name.value.trim()}\nDate of birth: ${born}\nEmail: ${f.email.value.trim()}`
+    return `Hello Terrie,\n\nMy tattoo is for ${f.for.value.trim()}.\n\n${f.story.value.trim()}\n\nWhere: ${f.where.value.trim()}\nWidth: about ${f.size.value.trim()} cm\nCity: ${f.place.value}\n\nName: ${f.name.value.trim()}\nDate of birth: ${born}\nEmail: ${f.email.value.trim()}`
   }
   letter.addEventListener('submit', (e) => {
     e.preventDefault()

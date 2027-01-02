@@ -1,4 +1,4 @@
-"""Prints Terrie as a gig poster, and makes everything else that is printed.
+"""Prints Terrie as a poster, and makes everything else that is printed.
 
     pip install pillow numpy opencv-python-headless
     python3 tools/poster.py
@@ -10,7 +10,6 @@ public/img/wear.webp           where a big letter did not quite take the ink, us
 public/img/press.webp          the slight unevenness of a flat printed colour, laid over it
 public/img/edge.webp           the edge of a printed sheet, used as a mask
 public/img/wash.webp           a blot of water, which the photographs soak through
-public/img/hit-NAME.webp       each piece of handwriting, turned level, for the track list
 """
 import json
 from pathlib import Path
@@ -152,41 +151,9 @@ def wash(n=640):
     save('wash.webp', (0, 0, 0), cv2.resize(a.astype(np.float32), (420, 420), interpolation=cv2.INTER_AREA), 80)
 
 
-def hits():
-    """The ink lifted from each tattoo, turned so the writing runs level."""
-    ink = json.loads((root / 'content/ink.json').read_text())
-    made = {}
-    for name in ('champagne', 'fondest', 'thankyou', 'loveyou', 'pook', 'moon', 'fun', 'seeyou'):
-        a = cv2.imread(str(out / f'ink-{name}.webp'), cv2.IMREAD_UNCHANGED)[..., 3]
-        y, x = np.nonzero(a > 120)
-        c = np.cov(np.stack([x, y]))
-        vx, vy = np.linalg.eigh(c)[1][:, 1]
-        turn = np.degrees(np.arctan2(vy, vx))
-        if turn > 90: turn -= 180
-        if turn < -90: turn += 180
-        turn = {'loveyou': lambda t: t if t > 0 else t + 180, 'moon': lambda t: t if t > 0 else t + 180}.get(name, lambda t: t)(turn)
-        h, w = a.shape
-        d = int(np.hypot(h, w)) + 4
-        M = cv2.getRotationMatrix2D((w / 2, h / 2), turn, 1)
-        M[:, 2] += (d / 2 - w / 2, d / 2 - h / 2)
-        r = cv2.warpAffine(a, M, (d, d), flags=cv2.INTER_CUBIC)
-        y, x = np.nonzero(r > 60)
-        # where the level writing sits on the photograph: its middle, its size (photograph = 1000 wide) and how far it was turned
-        bx, by, bw, _ = ink[name]['box']
-        k = bw / w
-        mx, my = cv2.invertAffineTransform(M) @ ((x.min() + x.max()) / 2, (y.min() + y.max()) / 2, 1)
-        level = [round(float(v), 1) for v in (bx + mx * k, by + my * k, np.ptp(x) * k, np.ptp(y) * k, -turn)]
-        r = r[max(0, y.min() - 4):y.max() + 5, max(0, x.min() - 4):x.max() + 5]
-        r = cv2.resize(r, (900, round(r.shape[0] * 900 / r.shape[1])), interpolation=cv2.INTER_AREA)
-        save(f'hit-{name}.webp', BLACK, r / 255, 70)
-        made[name] = {'w': 900, 'h': r.shape[0], 'level': level}
-        print(name, 'turned', round(turn), made[name])
-    return made
-
-
 if __name__ == '__main__':
     w, h = portrait()
     surfaces()
     wash()
-    sizes = {'print': {'w': w, 'h': h}, **{f'hit-{k}': v for k, v in hits().items()}}
+    sizes = {'print': {'w': w, 'h': h}}
     (root / 'content/prints.json').write_text(json.dumps(sizes, indent=1) + '\n')

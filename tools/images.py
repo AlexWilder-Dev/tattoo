@@ -2,7 +2,7 @@
 
     pip install pillow numpy scipy opencv-python-headless
     python3 tools/images.py              everything
-    python3 tools/images.py horse arm    just these
+    python3 tools/images.py horse cat    just these
 
 Photographs are cropped, resized and given one light: colour casts from different phones are
 eased towards each other. How light or dark anyone is stays as it was. Small originals are
@@ -27,7 +27,6 @@ PHOTOS = {
     'teddy': ('teddy', (.1, .25, .8, .62)),
     'matilda': ('matilda', (0, .14, 1, .64)),
     'riding': ('riding', (.16, .16, .8, .66)),
-    'arm': ('terrie', (.25, .485, .67, .375)),
     'amour': ('amour', (0, .25, 1, .6)),
     'alexandra-burke': ('alexandra-burke', (0, 0, 1, 1)),
     'connor-ball': ('connor-ball', (0, 0, 1, .92)),
@@ -145,7 +144,7 @@ if __name__ == '__main__':
     made = root / 'content/images.json'
     if not only:
         for f in out.glob('*.*'):
-            if not f.name.startswith(('ink-', 'paper', 'wash')): f.unlink()
+            if not f.name.startswith(('ink-', 'print-', 'press', 'edge', 'wear', 'wash')): f.unlink()
     jobs = [(p['id'], p['photo'][:-4], p['crop']) for p in json.loads((root / 'content/pieces.json').read_text())]
     jobs += [(n, f, c) for n, (f, c) in PHOTOS.items()]
     sizes = json.loads(made.read_text()) if only else {}

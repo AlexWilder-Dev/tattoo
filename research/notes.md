@@ -43,7 +43,7 @@ Everything here was checked on 1 January 2027. "Confirmed" means Terrie says it 
 
 Not read: Tattoodo refused automated visits, and the Get Inspired and FAQ pages would not load. Search results mention other London studios and a 5.0 rating from 20 reviews. None of that was confirmed, so none of it is used.
 
-Left out: the Marilyn Manson and Michael Jackson sketches, and two handwriting pieces whose photographs were too soft to trace.
+Left out: the Marilyn Manson and Michael Jackson sketches, and two handwriting pieces whose photographs were too soft.
 
 ## Photographs
 
@@ -55,8 +55,9 @@ All from Terrie's own site, saved in `photos/` with location and camera data rem
 - **Say what Terrie does.** The second version was called "Love Hurts" and ran the music idea through every heading: Side A, guest list, tour, merch. It was fun and it explained the wrong thing. The poster look stayed, and the words went back to what a visitor needs: handwriting, pictures, how it works, where, book.
 - **The look still comes from Terrie.** A lips-and-lightning logo, sketches of Bowie, Amy, Hendrix and Freddie, and Gaga and a Coldplay album title on Terrie's own arms. That is why it is a screen-printed poster and not a quiet white gallery.
 - **Loud outside, soft inside.** The work is love letters in tiny handwriting. Setting it quietly makes it look like every other fine line artist. Put inside a loud poster, the softness is the surprise.
+- **Then toned down.** The poster first held five tattoos on screen and drew each one as you scrolled. It took 30 screens, booking came at the 24th, and if you stopped halfway it looked broken. Now one tattoo draws itself, once, and the rest are photographs. The headlines are a sensible size, the bar is a plain black one like Terrie's own, and the dates sit beside the booking form, because the point of the site is bookings.
 - **The print.** Made from Terrie's portrait as two flat inks, the way a gig poster is pulled. Nothing about face or body is changed. Skin is printed in Terrie's own tone, not paper white. The red tattoos are gaps that let the red paper through.
-- **The handwriting is the real ink.** It is lifted out of each photograph and uncovered along a traced path, so the photograph lands exactly underneath. Four pieces are traced by hand. The automatic trace had dropped the last letters of "Pookie", half a "b" and a full stop, and these are families' own words, so every letter matters.
+- **The handwriting is the real ink.** It is lifted out of each photograph and uncovered along a traced path, so the photograph lands exactly underneath.
 - **Type.** Londrina Solid is cut like paper and matches the capitals on Terrie's arm. No script font: real handwriting is the only handwriting here.
 - **Booking starts with a person.** "My tattoo is for..." is the first thing Terrie needs to know and the easiest to answer. The rest asks for what the current form asks for. One thing the current form does that this does not: it takes picture uploads. Here the visitor attaches them to the email, and the page says so.
 - **Photographs.** They come from many phones, so strong colour casts are eased towards each other. Nobody's skin is made lighter or darker, and the tattoos are not retouched.
